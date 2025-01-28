@@ -1,32 +1,28 @@
- > As you complete each section you **must** remove the prompt text. Every *turnin* of this project includes points for formatting of this README so keep it clean and keep it up to date. 
- > Prompt text is any lines beginning with "\>"
- > Replace anything between \<...\> with your project specifics and remove angle brackets. For example, you need to name your project and replace the header right below this line with that title (no angle brackets). 
-## Animated Chess Game
+# Animated Chess Game
  > Authors: \<[Aryan Tah](https://github.com/AryanTah2005)>\,
 			\<[Tanishq Mano](https://github.com/tanishqmano)>\,
 			\<[Daniyal Bhat](https://github.com/daniyalbhat34)>\,
 			\<[Faizan Ahmad](https://github.com/fahma020)>
 
- > You will be forming a group of **FOUR** students and working on an interesting project. The project has 4 phases, each one with specific requirements. A list of proposed project ideas that have been successful in previous quarters is listed in the project specifications document on Canvas. You can select an idea from the list and start thinking about the features you will implement. If you want to propose your own original idea, you will have to contact your instructor to discuss the project and obtain written permission before you submit your project proposal (Phase 1). The project work should be divided almost equally among team members. You can of course help each other, but it needs to be clear who will be responsible for which features. Additionally, you are expected to follow Scrum patterns, specifically the use of a Scrum (Project) board, Sprints, and Scrum meetings.
+## Project Overview
 
- > ## Expectations
- > * The backend of your project should be implemented in C++. If you wish to choose anoher programming language (e.g. Java, Python), please discuss with your lab TA to obtain permission.
- > * You can incorporate additional technologies/tools but they must be approved (in writing) by the instructor or the TA.
- > * Each member of the group **must** be committing code regularly and make sure their code is correctly attributed to them. We will be checking attributions to determine if there was equal contribution to the project.
- > * **Each member of the group must actively participate in the Github Project board, writing unit tests, and reviewing commited code.**
-> * All project phases are to be submitted to this GitHub repository. You should modify this README file to reflect the different phases of the project. In addition, you should regularly hold sprint meetings with your group. You will need to hold two to three scrum/check-in meetings with your lab TA/reader at different times in addition to the final demo.
+This project aims to enhance the chess experience by making it both more engaging and competitive. By incorporating dynamic animations, we aim to deepen user involvement and create a visually stimulating experience. Our goal is to blend traditional chess with modern, interactive features, ensuring the game is both enjoyable and immersive.
 
-## Project Description
->  * The project is interesting to us because we wanted chess to be more enjoyable and competitive at the same time. Adding animation would enchane the user's involvement which is our goal in this project.
+### Technology Stack
 
->  * We are planning to use Python, libraries for animations.
- 
->  * The input of the project will be the user's mouse click and the output will be the change in chess pieces and kill animations.
- 
->  * This project will be providing the following features:
->  * A proper chess game that follows standard chess rules.
->  * screen displaying pieces fighting.
->  * and kill animations for pieces.
+The project will be developed using Python, leveraging animation libraries to bring the game to life with fluid, captivating visuals.
+
+### Key Features
+
+- **Standard Chess Gameplay**: The game will strictly adhere to the traditional rules of chess, ensuring a familiar and fair experience for players of all skill levels.
+- **Animated Chessboard**: Players will witness pieces engaging in battle, with detailed animations that depict each move and interaction.
+- **Kill Animations**: Special animations will highlight when a piece is captured, adding a cinematic touch to the gameplay.
+
+### User Interaction
+
+- **Input**: User input will be captured via mouse clicks to move chess pieces.
+- **Output**: The game will respond with real-time updates to the chessboard, showcasing piece movements and animated captures.
+
 
  > ## Phase II
  > In addition to completing the "User Interface Specification" and "Class Diagram" sections below, you will need to:
