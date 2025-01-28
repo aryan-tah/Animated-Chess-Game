@@ -1,20 +1,22 @@
 # Animated Chess Game
- > Authors: \<[Aryan Tah](https://github.com/AryanTah2005)>\,
-			\<[Tanishq Mano](https://github.com/tanishqmano)>\,
-			\<[Daniyal Bhat](https://github.com/daniyalbhat34)>\,
-			\<[Faizan Ahmad](https://github.com/fahma020)>
+### Authors:
+- [Aryan Tah](https://github.com/AryanTah2005)
+- [Tanishq Mano](https://github.com/tanishqmano)
+- [Daniyal Bhat](https://github.com/daniyalbhat34)
+- [Faizan Ahmad](https://github.com/fahma020)
+
 
 ## Project Overview
 
-This project aims to enhance the chess experience by making it both more engaging and competitive. By incorporating dynamic animations, we aim to deepen user involvement and create a visually stimulating experience. Our goal is to blend traditional chess with modern, interactive features, ensuring the game is both enjoyable and immersive.
+This project aims to enhance the chess experience by making it both more engaging and competitive. By adding dynamic animations, we aim to deepen user involvement and create a visually stimulating experience. Our goal is to blend traditional chess with modern, interactive features, ensuring the game is both enjoyable and immersive.
 
 ### Technology Stack
 
-The project will be developed using Python, leveraging animation libraries to bring the game to life with fluid, captivating visuals.
+The project will be developed using Python, using the animation libraries.
 
 ### Key Features
 
-- **Standard Chess Gameplay**: The game will strictly adhere to the traditional rules of chess, ensuring a familiar and fair experience for players of all skill levels.
+- **Standard Chess Gameplay**: The game will strictly follow the traditional rules of chess, ensuring a familiar and fair experience for players.
 - **Animated Chessboard**: Players will witness pieces engaging in battle, with detailed animations that depict each move and interaction.
 - **Kill Animations**: Special animations will highlight when a piece is captured, adding a cinematic touch to the gameplay.
 
