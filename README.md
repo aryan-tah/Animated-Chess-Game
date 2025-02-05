@@ -12,7 +12,7 @@ This project aims to enhance the chess experience by making it both more engagin
 
 ### Technology Stack
 
-The project will be developed using Python, using the animation libraries.
+The project will be developed using Python, using the animation libraries like Pygame, python-chess and Logic controller.
 
 ### Key Features
 
