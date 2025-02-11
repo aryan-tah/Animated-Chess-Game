@@ -48,9 +48,24 @@ The project will be developed using Python, using the animation libraries like P
 > Include the layout of each of your screens. The layout should describe the screen’s major components such as menus and prompts for user inputs and expected output, or any graphical user interface components if applicable (e.g. buttons, text boxes, etc). Explain what is on the layout, and the purpose of each menu item, button, etc. If many screens share the same layout, start by describing the general layout and then list the screens that will be using that layout and the differences between each of them.
 
 ## Class Diagram
- > Include a **class diagram(s)** for your project and a **description** of the diagram(s). Your class diagram(s) should include all the main classes you plan for the project. This should be in sufficient detail that another group could pick up the project this point and successfully complete it. Use proper UML notation (as discussed in the course slides).
-> ![Class Diagram](images/UML_Diagram_Template.png)
- 
+![Class Diagram](images/UML_Diagram_Template.png)
+
+### Relationships in the Chess Game:
+
+#### Composition (◆)
+- **ChessGame** owns **Board**, **Player** and **AIPlayer**.
+- **Board** owns multiple **Piece** objects.
+- If the **Board** is deleted, all **Pieces** also disappear.
+
+#### Inheritance (▷)
+- **Piece** is an abstract class inherited by **Pawn**, **Rook**, **Queen**, etc.
+- Each subclass implements specific movement rules.
+
+#### Association (—)
+- **Player** interacts with **Board** to make moves.
+- **AIPlayer** fetches the best move from **Stockfish**.
+- **Piece** queries **Board** to validate its moves.
+
  > ## Phase III
  > You will need to schedule a check-in for the second scrum meeting with the same reader you had your first scrum meeting with (using Calendly). Your entire team must be present. This meeting will occur on week 8 during lab time.
  
