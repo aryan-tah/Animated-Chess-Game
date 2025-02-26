@@ -22,8 +22,8 @@ class ChessGame:
                 self.selected_square = square
         else:
             move = chess.Move(self.selected_square, square)
-            
-            self.board.push(move)
+            if move in self.board.legal_moves:
+                self.board.push(move)
             self.selected_square = None
 
     def run(self):
