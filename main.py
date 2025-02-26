@@ -1,22 +1,19 @@
 import pygame
-import chess
-from config import SQUARE_SIZE
-from board import draw_board
+from config import BOARD_SIZE
+from chess_game import ChessGame
 
-def main():
-    pygame.init()
-    screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
-    board = chess.Board()
-    draw_board(screen, board)
-    pygame.display.flip()
+pygame.init()
+screen = pygame.display.set_mode((BOARD_SIZE, BOARD_SIZE))
 
-    running = True
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-
-    pygame.quit()
+# Load piece images
+piece_images = {}
+pieces = ['bP', 'bR', 'bN', 'bB', 'bQ', 'bK', 'wP', 'wR', 'wN', 'wB', 'wQ', 'wK']
+for piece in pieces:
+    try:
+        piece_images[piece] = pygame.image.load(f'piece_images/{piece}.png')
+    except pygame.error as e:
+        print(f"Unable to load image: {piece}.png. Error: {e}")
 
 if __name__ == "__main__":
-    main()
+    game = ChessGame(screen, piece_images)
+    game.run()
