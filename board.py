@@ -1,29 +1,23 @@
 import pygame
 import chess
-from config import SQUARE_SIZE, LIGHT_BROWN, DARK_BROWN
+from config import SQUARE_SIZE, LIGHT_BROWN, DARK_BROWN, HIGHLIGHT_COLOR
 
-def draw_board(screen):
-    """Draws the chessboard."""
+def draw_board(screen, board, selected_square=None, last_move_square=None):
     for row in range(8):
         for col in range(8):
-            color = LIGHT_BROWN if (row + col) % 2 == 0 else DARK_BROWN
-            pygame.draw.rect(screen, color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
-
-def draw_pieces(screen, board, piece_images):
-    for row in range(8):
-        for col in range(8):
-            square = chess.square(col, 7 - row)  # Correct square indexing
-            piece = board.piece_at(square)
-            if piece:
-                piece_key = f"{'w' if piece.color == chess.WHITE else 'b'}{piece.symbol().upper()}"
-                if piece_key in piece_images:
-                    piece_image = piece_images[piece_key]
-                    piece_rect = piece_image.get_rect()
-
-                    # Center the piece inside the square
-                    piece_rect.center = (
-                        col * SQUARE_SIZE + SQUARE_SIZE // 2,
-                        row * SQUARE_SIZE + SQUARE_SIZE // 2
-                    )
-
-                    screen.blit(piece_image, piece_rect)
+            square = chess.square(col, 7 - row)
+            rect = pygame.Rect(col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE)
+            base_color = LIGHT_BROWN if (row + col) % 2 == 0 else DARK_BROWN
+            if square == selected_square or square == last_move_square:
+                color = HIGHLIGHT_COLOR
+            else:
+                color = base_color
+            
+            pygame.draw.rect(screen, color, rect)
+            if board.is_check():
+                king_square = board.king(chess.WHITE) if board.turn == chess.WHITE else board.king(chess.BLACK)
+                if square == king_square and square != selected_square and square != last_move_square:
+                    overlay = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE))
+                    overlay.set_alpha(100)
+                    overlay.fill((255, 100, 100))
+                    screen.blit(overlay, rect.topleft)
