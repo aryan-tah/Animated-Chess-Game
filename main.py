@@ -121,6 +121,7 @@ def main():
                 pos_x = mx - dragging_offset_x
                 pos_y = my - dragging_offset_y
                 screen.blit(piece_img, (pos_x, pos_y))
+        
 
         pygame.display.flip()
         clock.tick(60)
