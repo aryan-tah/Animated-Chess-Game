@@ -49,6 +49,7 @@ def drawMenu():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if(play_button.collidepoint(pygame.mouse.get_pos())):
                     main()
+                    drawMenu()
                     running = False
                 elif(exit_button.collidepoint(pygame.mouse.get_pos())):
                     running = False
