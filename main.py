@@ -9,7 +9,7 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
     clock = pygame.time.Clock()
-    
+
     load_pieces()  # Load images for all pieces
 
     board = chess.Board()
@@ -33,53 +33,57 @@ def main():
 
             # On left mouse button down.
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                pos = event.pos
-                drag_start_pos = pos
-                col, row = pos[0] // SQUARE_SIZE, pos[1] // SQUARE_SIZE
+                drag_start_pos = event.pos
+                col, row = event.pos[0] // SQUARE_SIZE, event.pos[1] // SQUARE_SIZE
                 square = chess.square(col, 7 - row)
-                if board.piece_at(square):
-                    # Begin dragging the piece.
+                piece = board.piece_at(square)
+                # Only allow dragging if it's your piece.
+                if piece and piece.color == board.turn:
                     dragging = True
                     dragging_from_square = square
-                    dragging_piece = board.piece_at(square)
-                    dragging_piece_key = f"{'w' if dragging_piece.color == chess.WHITE else 'b'}{dragging_piece.symbol().upper()}"
-                    # Clear any previous click selection.
-                    selected_square = None
-                    # Calculate the offset so the piece doesn't jump.
+                    dragging_piece = piece
+                    dragging_piece_key = f"{'w' if piece.color == chess.WHITE else 'b'}{piece.symbol().upper()}"
+                    # Calculate offset so the piece doesn't jump.
                     square_top_left = (col * SQUARE_SIZE, row * SQUARE_SIZE)
-                    dragging_offset_x = pos[0] - square_top_left[0]
-                    dragging_offset_y = pos[1] - square_top_left[1]
-                else:
-                    # If no piece is at the clicked square and a piece was selected,
-                    # attempt a click-to-move.
-                    if selected_square is not None:
-                        target_square = square
-                        move = chess.Move(selected_square, target_square)
-                        if move in board.legal_moves:
-                            # Animate click-to-move.
-                            animate_move(screen, selected_square, target_square,
-                                         f"{'w' if board.piece_at(selected_square).color == chess.WHITE else 'b'}{board.piece_at(selected_square).symbol().upper()}",
-                                         board.copy(), draw_board, draw_pieces)
-                            board.push(move)
-                            last_move_square = target_square
-                        selected_square = None
+                    dragging_offset_x = event.pos[0] - square_top_left[0]
+                    dragging_offset_y = event.pos[1] - square_top_left[1]
+                # If you click on an enemy piece without a selection, do nothing.
+                # (Enemy captures are handled via click-to-move when you already have a selected piece.)
 
             # On left mouse button up.
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-                if dragging:
-                    drag_end_pos = event.pos
+                drag_end_pos = event.pos
+                if drag_start_pos:
                     dx = drag_end_pos[0] - drag_start_pos[0]
                     dy = drag_end_pos[1] - drag_start_pos[1]
                     dist = (dx**2 + dy**2)**0.5
-                    col, row = drag_end_pos[0] // SQUARE_SIZE, drag_end_pos[1] // SQUARE_SIZE
-                    target_square = chess.square(col, 7 - row)
-                    
-                    if dist < DRAG_THRESHOLD:
-                        # Treat as a click-to-move.
-                        if selected_square is None:
-                            if board.piece_at(target_square):
-                                selected_square = target_square
+                else:
+                    dist = 0
+                col, row = event.pos[0] // SQUARE_SIZE, event.pos[1] // SQUARE_SIZE
+                target_square = chess.square(col, 7 - row)
+
+                if dist < DRAG_THRESHOLD:
+                    # Handle as a click.
+                    if dragging:
+                        # If you clicked on the same square where you began dragging,
+                        # simply select that piece.
+                        if target_square == dragging_from_square:
+                            selected_square = dragging_from_square
                         else:
+                            # If the mouse was released on a different square,
+                            # attempt a move from the original square.
+                            move = chess.Move(dragging_from_square, target_square)
+                            if move in board.legal_moves:
+                                animate_move(screen, dragging_from_square, target_square,
+                                             f"{'w' if board.piece_at(dragging_from_square).color == chess.WHITE else 'b'}{board.piece_at(dragging_from_square).symbol().upper()}",
+                                             board.copy(), draw_board, draw_pieces)
+                                board.push(move)
+                                last_move_square = target_square
+                            # Clear any selection after a move.
+                            selected_square = None
+                    else:
+                        # No dragging – a click using the already selected piece.
+                        if selected_square is not None:
                             move = chess.Move(selected_square, target_square)
                             if move in board.legal_moves:
                                 animate_move(screen, selected_square, target_square,
@@ -88,23 +92,29 @@ def main():
                                 board.push(move)
                                 last_move_square = target_square
                             selected_square = None
-                    else:
-                        # Process as drag-and-drop move (no animation).
+                        else:
+                            # If nothing is selected and you click on a friendly piece,
+                            # select it.
+                            piece = board.piece_at(target_square)
+                            if piece and piece.color == board.turn:
+                                selected_square = target_square
+                else:
+                    # Process as a drag move.
+                    if dragging:
                         move = chess.Move(dragging_from_square, target_square)
                         if move in board.legal_moves:
                             board.push(move)
                             last_move_square = target_square
-                    # Reset drag variables.
-                    dragging = False
-                    dragging_piece = None
-                    dragging_piece_key = None
-                    dragging_from_square = None
-                    drag_start_pos = None
+                    # Clear drag-related variables.
+                dragging = False
+                dragging_piece = None
+                dragging_piece_key = None
+                dragging_from_square = None
+                drag_start_pos = None
 
         # Drawing phase:
-        # Draw board with highlights for selected and last move squares.
         draw_board(screen, board, selected_square, last_move_square)
-        
+
         # When dragging, draw all pieces except the one being dragged.
         if dragging and dragging_from_square is not None:
             temp_board = board.copy()
@@ -112,7 +122,7 @@ def main():
             draw_pieces(screen, temp_board)
         else:
             draw_pieces(screen, board)
-        
+
         # If dragging, draw the piece following the mouse cursor.
         if dragging and dragging_piece and dragging_piece_key:
             mx, my = pygame.mouse.get_pos()
