@@ -59,7 +59,7 @@ The project will be developed using Python, using the animation libraries like P
 classDiagram
     direction TB
 
-    %% Config holds application constants
+    %% Config class to store constants
     class Config {
         <<static>>
         +SQUARE_SIZE: int
@@ -70,75 +70,99 @@ classDiagram
         +MENU_BACKG_COLOR: tuple
     }
 
-    %% Board corresponds to board.py and is responsible for drawing the board
+    %% Board.py manages the board UI
     class Board {
         +draw_board(screen, board, selected_square, last_move_square)
     }
 
-    %% Pieces corresponds to pieces.py and manages piece images and drawing
+    %% Pieces.py handles loading and rendering pieces
     class Pieces {
         -piece_images: dict
         +load_pieces()
         +draw_pieces(screen, board)
     }
 
-    %% Animation corresponds to animation.py and handles move animations
+    %% Animation.py manages piece movement animations
     class Animation {
         +animate_move(screen, start_square, end_square, piece_key, board)
     }
 
-    %% ChessGame corresponds to chess_game.py as an alternative game engine implementation
+    %% ChessGame (from chess_game.py) acts as the game controller
     class ChessGame {
+        - board: chess.Board
+        - ai_player: AIPlayer
         +init_game()
-        +draw_board(screen)
-        +draw_pieces(screen, board)
-        +animate_move(screen, start_square, end_square, piece_key, board)
-        +main()
+        +handle_move(player_move)
+        +check_game_over()
     }
 
-    %% Main corresponds to main.py and implements the primary game loop, composing core components.
+    %% Main.py serves as the primary game loop
     class Main {
         +run_game_loop()
     }
 
-    %% UIComponent defines a common interface for UI elements (inheritance)
+    %% AIPlayer represents the Stockfish engine integration
+    class AIPlayer {
+        - engine: Stockfish
+        + get_best_move(board): chess.Move
+        + set_elo(elo: int)
+    }
+
+    %% UIComponent defines a common interface for UI elements
     class UIComponent {
         <<abstract>>
         +draw(screen)
     }
 
-    %% Button represents a clickable UI element (from menu.py)
+    %% Button represents a clickable UI element
     class Button {
         +drawButton(screen, x, y, text)
     }
 
-    %% Menu represents the main menu and owns its buttons
+    %% Menu handles the game menu
     class Menu {
-        +drawMenu()
         -buttons: List~Button~
+        +drawMenu()
     }
+
+    %% Stockfish engine for AI player
+    class Stockfish {
+        + set_position(moves)
+        + get_best_move()
+        + set_elo(elo: int)
+    }
+
+    %% Relationships
 
     %% Inheritance: UIComponent is the base for all UI elements.
     UIComponent <|-- Button
     UIComponent <|-- Menu
 
-    %% Composition: Main composes the core game components.
+    %% Composition: Main manages core game components.
     Main *-- Board : composes
     Main *-- Pieces : composes
     Main *-- Animation : composes
+    Main *-- ChessGame : composes
 
-    %% Aggregation: Main uses a Menu (menu can exist independently).
+    %% Aggregation: Main interacts with Menu (which can exist independently).
     Main o-- Menu : aggregates
 
-    %% Composition: Menu owns (composes) Button instances.
+    %% Composition: Menu owns buttons.
     Menu *-- Button : composes
 
-    %% Associations: Modules use configuration constants.
+    %% Composition: ChessGame owns an AIPlayer instance.
+    ChessGame *-- AIPlayer : composes
+
+    %% AIPlayer uses the Stockfish engine.
+    AIPlayer *-- Stockfish : composes
+
+    %% Configuration dependencies
     ChessGame --> Config : uses
     Board --> Config : uses
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
+
 ```
  
 
