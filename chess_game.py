@@ -1,6 +1,7 @@
 import pygame
 import chess
 from config import SQUARE_SIZE, LIGHT_BROWN, DARK_BROWN, HIGHLIGHT_COLOR, ANIMATION_SPEED
+from menu import drawMenu
 
 piece_images = {}
 
@@ -54,7 +55,43 @@ def animate_move(screen, start_square, end_square, piece_key, board):
         screen.blit(piece_image, (x, y))
         pygame.display.flip()
         pygame.time.delay(20)
+        
+def show_game_over_popup(screen, winner):
+    font = pygame.font.Font(None, 48)
+    message = f"Game Over! {winner} wins!"
+    text_surface = font.render(message, True, (255, 0, 0))
+    text_rect = text_surface.get_rect(center=(4 * SQUARE_SIZE, 4 * SQUARE_SIZE))
+    screen.fill((0, 0, 0))
+    screen.blit(text_surface, text_rect)
+    pygame.display.flip()
+    pygame.time.wait(3000)
 
+def highlight_checkmated_king(screen, board):
+    king_square = next(
+        (sq for sq in chess.SQUARES if board.piece_at(sq) and 
+         board.piece_at(sq).piece_type == chess.KING and board.piece_at(sq).color == board.turn),
+        None
+    )
+    if king_square is not None:
+        king_col, king_row = chess.square_file(king_square), 7 - chess.square_rank(king_square)
+        
+        # Load the checkmate icon image. You might want to load and cache this once elsewhere.
+        try:
+            checkmate_icon = pygame.image.load('images/checkmate_icon.png')
+        except pygame.error:
+            print("Error loading checkmate icon image.")
+            return
+        
+        # Scale the icon to be a fraction (e.g., 1/3) of the square size.
+        icon_size = SQUARE_SIZE // 2.8
+        checkmate_icon = pygame.transform.smoothscale(checkmate_icon, (icon_size, icon_size))
+        
+        # Position the icon in the top-right corner of the king's square.
+        icon_x = king_col * SQUARE_SIZE + SQUARE_SIZE - icon_size
+        icon_y = king_row * SQUARE_SIZE  # top of the square
+        screen.blit(checkmate_icon, (icon_x, icon_y))
+
+        
 def main():
     screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
     pygame.display.set_caption("Chess Game")
@@ -85,6 +122,13 @@ def main():
                             board_copy = board.copy()
                             animate_move(screen, selected_square, square, piece_key, board_copy)
                         board.push(move)
+                        if board.is_checkmate():
+                            game_over_pop_up(screen, "Checkmate by " + ("White" if board.turn == chess.BLACK else "Black"))
+                            pygame.time.wait(100000)  # Wait a bit before closing
+                            running = False
+                        elif board.is_stalemate():
+                            game_over_pop_up(screen, "Stalemate")
+                            running = False
                     selected_square = None
 
         draw_board(screen)

@@ -1,6 +1,6 @@
 import pygame
 import chess
-from config import SQUARE_SIZE, LIGHT_BROWN, DARK_BROWN, HIGHLIGHT_COLOR
+from config import SQUARE_SIZE, LIGHT_BROWN, DARK_BROWN, HIGHLIGHT_COLOR, CHECKMATE_COLOR
 
 def draw_board(screen, board, selected_square=None, last_move_square=None):
     for row in range(8):
@@ -21,3 +21,7 @@ def draw_board(screen, board, selected_square=None, last_move_square=None):
                     overlay.set_alpha(100)
                     overlay.fill((255, 100, 100))
                     screen.blit(overlay, rect.topleft)
+            if board.is_checkmate():
+                if square == king_square:
+                    pygame.draw.rect(screen, CHECKMATE_COLOR, rect)
+
