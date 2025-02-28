@@ -101,58 +101,31 @@ classDiagram
         +run_game_loop()
     }
 
+    %% AIPlayer represents the Stockfish engine integration
     %% AIPlayer represents a wrapper around the Stockfish engine
     class AIPlayer {
         - engine: Stockfish
         + get_best_move(board): chess.Move
-        + set_elo(elo: int)
-    }
-
-    %% UIComponent defines a common interface for UI elements
-    class UIComponent {
-        <<abstract>>
-        +draw(screen)
-    }
-
-    %% Button represents a clickable UI element
-    class Button {
-        +drawButton(screen, x, y, text)
-    }
-
-    %% Menu handles the game menu
-    class Menu {
-        -buttons: List~Button~
+@@ -125,7 +125,7 @@
         +drawMenu()
     }
 
+    %% Stockfish engine for AI player
     %% Stockfish engine for AI player (standalone)
     class Stockfish {
         + set_position(moves)
         + get_best_move()
-        + set_elo(elo: int)
-    }
-
-    %% Relationships
-
-    %% Inheritance: UIComponent is the base for all UI elements.
-    UIComponent <|-- Button
-    UIComponent <|-- Menu
-
-    %% Composition: Main manages core game components.
-    Main *-- Board : composes
-    Main *-- Pieces : composes
-    Main *-- Animation : composes
-    Main *-- ChessGame : composes
-
-    %% Aggregation: Main interacts with Menu (which can exist independently).
-    Main o-- Menu : aggregates
-
+@@ -150,19 +150,18 @@
     %% Composition: Menu owns buttons.
     Menu *-- Button : composes
 
+    %% Composition: ChessGame owns an AIPlayer instance.
+    ChessGame *-- AIPlayer : composes
     %% Aggregation: ChessGame aggregates AIPlayer (optional).
     ChessGame o-- AIPlayer : aggregates
 
+    %% AIPlayer uses the Stockfish engine.
+    AIPlayer *-- Stockfish : composes
     %% Aggregation: AIPlayer interacts with Stockfish (but Stockfish can exist independently).
     AIPlayer o-- Stockfish : aggregates
 
@@ -162,7 +135,7 @@ classDiagram
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
-    ---
+```
     We added the following changes to our UML diagram:
     - We added an animation class, so that we don’t have to include the animation function in any other class which
     could violate the single responsibility principle. The pieces class contains the draw pieces and load pieces functions.
