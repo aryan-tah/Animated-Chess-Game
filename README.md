@@ -62,6 +62,9 @@ The central hub of the app. Users can choose from three options:
 #### History
 ![Screen layout](images/HistoryPage.png)
 
+#### GameOver
+![Screen layout](images/GameOver.png)
+
 
 ## Class Diagram
 ![Class Diagram](images/UML_Diagram_Template.png)
