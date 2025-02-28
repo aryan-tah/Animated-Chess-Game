@@ -25,10 +25,10 @@ The project will be developed using Python, using the animation libraries like P
 - **Input**: User input will be captured via mouse clicks to move chess pieces.
 - **Output**: The game will respond with real-time updates to the chessboard, showcasing piece movements and animated captures.
 
-### Navigation Diagram
+## Navigation Diagram
 ![Navigation diagram](images/navigation_diagram.png)
 
-#### Descriptions :
+### Descriptions :
 
 ##### Starting Point
 - This is where the user begins their journey in the app. From here, they are taken to the Main Menu.
@@ -49,7 +49,11 @@ The central hub of the app. Users can choose from three options:
 ##### Exit Option
 - Selecting Exit closes the app, taking the user back to the start.
 
-### Screen Layouts
+
+
+## Screen Layouts
+
+
 #### Main Menu
 ![Screen layout](images/main_menu.png)
 
