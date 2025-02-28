@@ -1,6 +1,7 @@
 import pygame
 import chess
 from config import SQUARE_SIZE, LIGHT_BROWN, DARK_BROWN, HIGHLIGHT_COLOR, ANIMATION_SPEED
+from menu import drawMenu
 
 piece_images = {}
 
@@ -55,6 +56,39 @@ def animate_move(screen, start_square, end_square, piece_key, board):
         pygame.display.flip()
         pygame.time.delay(20)
 
+def game_over_pop_up(screen, winner):
+    pygame.font.init()
+    # pygame.time.wait(1000)
+    font = pygame.font.Font(None, 4 * SQUARE_SIZE)
+    # screen = pygame.display.set_mode((800,400))
+    message = f"Game Over, {winner} wins" 
+    text_surface = font.render(message, True, (255,0,0))
+    text_rect = text_surface.get_rect(center = (400, 200))
+    screen.fill(0,0,0)
+    screen.blit(text_surface, text_rect)
+    pygame.display.flip()
+    pop_up_time = 3000  # milliseconds
+    start_time = pygame.time.get_ticks()
+    running = True
+    while running:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+        current_time = pygame.time.get_ticks()
+        if current_time - start_time > pop_up_time:
+            running = False
+     # pygame.time.wait(3000)
+
+def highlighted_checkmate(screen, board):
+    king_square = next((sq for sq in chess.SQUARES if board.piece_at(sq) and board.piece_at(sq).piece_type == chess.KING and board.piece_at(sq).color == board.turn),None)
+    if king_square is not None:
+        king_col, king_row = chess.square_file(king_square), 7 - chess.square_rank(king_square)
+        font = pygame.font.Font(None,60)
+        text_surface = font.render("#", True, (255,0,0))
+        text_rect = text_surface.get_rect(center=(king_col * SQUARE_SIZE + SQUARE_SIZE // 2, king_row * SQUARE_SIZE + SQUARE_SIZE // 2))
+        screen.blit(text_surface, text_rect)
+        pygame.display.flip()
+
 def main():
     screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
     pygame.display.set_caption("Chess Game")
@@ -85,6 +119,13 @@ def main():
                             board_copy = board.copy()
                             animate_move(screen, selected_square, square, piece_key, board_copy)
                         board.push(move)
+                        if board.is_checkmate():
+                            game_over_pop_up(screen, "Checkmate by " + ("White" if board.turn == chess.BLACK else "Black"))
+                            pygame.time.wait(100000)  # Wait a bit before closing
+                            running = False
+                        elif board.is_stalemate():
+                            game_over_pop_up(screen, "Stalemate")
+                            running = False
                     selected_square = None
 
         draw_board(screen)
