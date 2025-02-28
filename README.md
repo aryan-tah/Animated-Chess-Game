@@ -101,31 +101,58 @@ classDiagram
         +run_game_loop()
     }
 
-    %% AIPlayer represents the Stockfish engine integration
     %% AIPlayer represents a wrapper around the Stockfish engine
     class AIPlayer {
         - engine: Stockfish
         + get_best_move(board): chess.Move
-@@ -125,7 +125,7 @@
+        + set_elo(elo: int)
+    }
+
+    %% UIComponent defines a common interface for UI elements
+    class UIComponent {
+        <<abstract>>
+        +draw(screen)
+    }
+
+    %% Button represents a clickable UI element
+    class Button {
+        +drawButton(screen, x, y, text)
+    }
+
+    %% Menu handles the game menu
+    class Menu {
+        -buttons: List~Button~
         +drawMenu()
     }
 
-    %% Stockfish engine for AI player
     %% Stockfish engine for AI player (standalone)
     class Stockfish {
         + set_position(moves)
         + get_best_move()
-@@ -150,19 +150,18 @@
+        + set_elo(elo: int)
+    }
+
+    %% Relationships
+
+    %% Inheritance: UIComponent is the base for all UI elements.
+    UIComponent <|-- Button
+    UIComponent <|-- Menu
+
+    %% Composition: Main manages core game components.
+    Main *-- Board : composes
+    Main *-- Pieces : composes
+    Main *-- Animation : composes
+    Main *-- ChessGame : composes
+
+    %% Aggregation: Main interacts with Menu (which can exist independently).
+    Main o-- Menu : aggregates
+
     %% Composition: Menu owns buttons.
     Menu *-- Button : composes
 
-    %% Composition: ChessGame owns an AIPlayer instance.
-    ChessGame *-- AIPlayer : composes
     %% Aggregation: ChessGame aggregates AIPlayer (optional).
     ChessGame o-- AIPlayer : aggregates
 
-    %% AIPlayer uses the Stockfish engine.
-    AIPlayer *-- Stockfish : composes
     %% Aggregation: AIPlayer interacts with Stockfish (but Stockfish can exist independently).
     AIPlayer o-- Stockfish : aggregates
 
@@ -135,8 +162,36 @@ classDiagram
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
-
 ```
+## Changes to Our UML Diagram
+
+We made the following improvements to our UML diagram:
+
+- **Added an Animation Class**  
+  - This prevents the need to include animation functions in other classes, maintaining the **Single Responsibility Principle**.  
+  - It allows for easier animation implementation.
+
+- **Updated the Pieces Class**  
+  - The class now contains `draw_pieces` and `load_pieces` functions.  
+  - Although this might seem like a **Single Responsibility Principle** violation, it aligns with the class’s purpose of managing piece representation.  
+  - This update simplifies animation handling.
+
+- **Introduced a Button Class**  
+  - It contains the `draw_button` function, removing the need for separate draw functions in every class using buttons.  
+  - Both the `Menu` class and `ChessGame` class use this class, demonstrating **Composition** as they contain buttons.  
+
+- **Eliminated Liskov Substitution Principle Violations**  
+  - No overridden functions in inherited classes, ensuring proper adherence to this principle.
+
+- **Fixed Interface Segregation Principle Violations**  
+  - Previously, child classes (e.g., Pawn, Bishop) contained unnecessary `move` functions.  
+  - Now, movement handling is fully managed by the **Python Chess Library**, removing redundancy and reducing code complexity.
+
+- **Ensured Compliance with the Open/Closed Principle**  
+  - The `Draw` class allows us to create buttons without modifying the existing code.  
+  - This enabled us to efficiently implement buttons in the main menu by simply adjusting their positions.  
+
+These changes improved code maintainability, reusability, and adherence to SOLID principles.  
 
  
  > ## Final deliverable
