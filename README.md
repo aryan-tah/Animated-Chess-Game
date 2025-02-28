@@ -162,7 +162,7 @@ classDiagram
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
-
+    ---
     ### We added the following changes to our UML diagram:
     - We added an animation class, so that we don’t have to include the animation function in any other class which
     could violate the single responsibility principle. The pieces class contains the draw pieces and load pieces functions.
