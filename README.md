@@ -54,6 +54,92 @@ The project will be developed using Python, using the animation libraries like P
 - **AIPlayer** fetches the best move from **Stockfish**.
 - **Piece** queries **Board** to validate its moves.
 
+## Updated Class Diagram
+```mermaid
+classDiagram
+    direction TB
+
+    %% Config holds application constants
+    class Config {
+        <<static>>
+        +SQUARE_SIZE: int
+        +LIGHT_BROWN: tuple
+        +DARK_BROWN: tuple
+        +ANIMATION_SPEED: int
+        +HIGHLIGHT_COLOR: tuple
+        +MENU_BACKG_COLOR: tuple
+    }
+
+    %% Board corresponds to board.py and is responsible for drawing the board
+    class Board {
+        +draw_board(screen, board, selected_square, last_move_square)
+    }
+
+    %% Pieces corresponds to pieces.py and manages piece images and drawing
+    class Pieces {
+        -piece_images: dict
+        +load_pieces()
+        +draw_pieces(screen, board)
+    }
+
+    %% Animation corresponds to animation.py and handles move animations
+    class Animation {
+        +animate_move(screen, start_square, end_square, piece_key, board)
+    }
+
+    %% ChessGame corresponds to chess_game.py as an alternative game engine implementation
+    class ChessGame {
+        +init_game()
+        +draw_board(screen)
+        +draw_pieces(screen, board)
+        +animate_move(screen, start_square, end_square, piece_key, board)
+        +main()
+    }
+
+    %% Main corresponds to main.py and implements the primary game loop, composing core components.
+    class Main {
+        +run_game_loop()
+    }
+
+    %% UIComponent defines a common interface for UI elements (inheritance)
+    class UIComponent {
+        <<abstract>>
+        +draw(screen)
+    }
+
+    %% Button represents a clickable UI element (from menu.py)
+    class Button {
+        +drawButton(screen, x, y, text)
+    }
+
+    %% Menu represents the main menu and owns its buttons
+    class Menu {
+        +drawMenu()
+        -buttons: List~Button~
+    }
+
+    %% Inheritance: UIComponent is the base for all UI elements.
+    UIComponent <|-- Button
+    UIComponent <|-- Menu
+
+    %% Composition: Main composes the core game components.
+    Main *-- Board : composes
+    Main *-- Pieces : composes
+    Main *-- Animation : composes
+
+    %% Aggregation: Main uses a Menu (menu can exist independently).
+    Main o-- Menu : aggregates
+
+    %% Composition: Menu owns (composes) Button instances.
+    Menu *-- Button : composes
+
+    %% Associations: Modules use configuration constants.
+    ChessGame --> Config : uses
+    Board --> Config : uses
+    Pieces --> Config : uses
+    Animation --> Config : uses
+    Menu --> Config : uses
+```
  > ## Phase III
  > You will need to schedule a check-in for the second scrum meeting with the same reader you had your first scrum meeting with (using Calendly). Your entire team must be present. This meeting will occur on week 8 during lab time.
  
