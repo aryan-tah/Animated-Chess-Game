@@ -5,7 +5,6 @@ from board import draw_board
 from pieces import draw_pieces, load_pieces, piece_images
 from animation import animate_move
 
-
 def main():
     pygame.init()
     screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
@@ -133,11 +132,16 @@ def main():
                 pos_y = my - dragging_offset_y
                 screen.blit(piece_img, (pos_x, pos_y))
         if board.is_checkmate():
-            from chess_game import game_over_pop_up, highlighted_checkmate
-            highlighted_checkmate(screen, board)
+            from chess_game import highlight_checkmated_king, show_game_over_popup
+            highlight_checkmated_king(screen, board)
             pygame.display.flip()
+            pygame.time.wait(2000)  # Wait 2 seconds to show the checkmate symbol.
             winner = "White" if board.turn == chess.BLACK else "Black"
-            game_over_pop_up(screen, winner)
+            show_game_over_popup(screen, winner)
+            running = False
+
+
+
         
 
         pygame.display.flip()

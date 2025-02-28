@@ -55,40 +55,43 @@ def animate_move(screen, start_square, end_square, piece_key, board):
         screen.blit(piece_image, (x, y))
         pygame.display.flip()
         pygame.time.delay(20)
-
-def game_over_pop_up(screen, winner):
-    pygame.font.init()
-    # pygame.time.wait(1000)
-    font = pygame.font.Font(None, 4 * SQUARE_SIZE)
-    # screen = pygame.display.set_mode((800,400))
-    message = f"Game Over, {winner} wins" 
-    text_surface = font.render(message, True, (255,0,0))
-    text_rect = text_surface.get_rect(center = (400, 200))
-    screen.fill(0,0,0)
+        
+def show_game_over_popup(screen, winner):
+    font = pygame.font.Font(None, 48)
+    message = f"Game Over! {winner} wins!"
+    text_surface = font.render(message, True, (255, 0, 0))
+    text_rect = text_surface.get_rect(center=(4 * SQUARE_SIZE, 4 * SQUARE_SIZE))
+    screen.fill((0, 0, 0))
     screen.blit(text_surface, text_rect)
     pygame.display.flip()
-    pop_up_time = 3000  # milliseconds
-    start_time = pygame.time.get_ticks()
-    running = True
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-        current_time = pygame.time.get_ticks()
-        if current_time - start_time > pop_up_time:
-            running = False
-     # pygame.time.wait(3000)
+    pygame.time.wait(3000)
 
-def highlighted_checkmate(screen, board):
-    king_square = next((sq for sq in chess.SQUARES if board.piece_at(sq) and board.piece_at(sq).piece_type == chess.KING and board.piece_at(sq).color == board.turn),None)
+def highlight_checkmated_king(screen, board):
+    king_square = next(
+        (sq for sq in chess.SQUARES if board.piece_at(sq) and 
+         board.piece_at(sq).piece_type == chess.KING and board.piece_at(sq).color == board.turn),
+        None
+    )
     if king_square is not None:
         king_col, king_row = chess.square_file(king_square), 7 - chess.square_rank(king_square)
-        font = pygame.font.Font(None,60)
-        text_surface = font.render("#", True, (255,0,0))
-        text_rect = text_surface.get_rect(center=(king_col * SQUARE_SIZE + SQUARE_SIZE // 2, king_row * SQUARE_SIZE + SQUARE_SIZE // 2))
-        screen.blit(text_surface, text_rect)
-        pygame.display.flip()
+        
+        # Load the checkmate icon image. You might want to load and cache this once elsewhere.
+        try:
+            checkmate_icon = pygame.image.load('images/checkmate_icon.png')
+        except pygame.error:
+            print("Error loading checkmate icon image.")
+            return
+        
+        # Scale the icon to be a fraction (e.g., 1/3) of the square size.
+        icon_size = SQUARE_SIZE // 2.8
+        checkmate_icon = pygame.transform.smoothscale(checkmate_icon, (icon_size, icon_size))
+        
+        # Position the icon in the top-right corner of the king's square.
+        icon_x = king_col * SQUARE_SIZE + SQUARE_SIZE - icon_size
+        icon_y = king_row * SQUARE_SIZE  # top of the square
+        screen.blit(checkmate_icon, (icon_x, icon_y))
 
+        
 def main():
     screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
     pygame.display.set_caption("Chess Game")

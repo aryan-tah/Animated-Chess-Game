@@ -54,5 +54,5 @@ def drawMenu():
                 elif(exit_button.collidepoint(pygame.mouse.get_pos())):
                     running = False
         pygame.display.update()
-
-drawMenu()
+if __name__ == "__main__":
+    drawMenu()
