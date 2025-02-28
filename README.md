@@ -101,7 +101,7 @@ classDiagram
         +run_game_loop()
     }
 
-    %% AIPlayer represents the Stockfish engine integration
+    %% AIPlayer represents a wrapper around the Stockfish engine
     class AIPlayer {
         - engine: Stockfish
         + get_best_move(board): chess.Move
@@ -125,7 +125,7 @@ classDiagram
         +drawMenu()
     }
 
-    %% Stockfish engine for AI player
+    %% Stockfish engine for AI player (standalone)
     class Stockfish {
         + set_position(moves)
         + get_best_move()
@@ -150,11 +150,11 @@ classDiagram
     %% Composition: Menu owns buttons.
     Menu *-- Button : composes
 
-    %% Composition: ChessGame owns an AIPlayer instance.
-    ChessGame *-- AIPlayer : composes
+    %% Aggregation: ChessGame aggregates AIPlayer (optional).
+    ChessGame o-- AIPlayer : aggregates
 
-    %% AIPlayer uses the Stockfish engine.
-    AIPlayer *-- Stockfish : composes
+    %% Aggregation: AIPlayer interacts with Stockfish (but Stockfish can exist independently).
+    AIPlayer o-- Stockfish : aggregates
 
     %% Configuration dependencies
     ChessGame --> Config : uses
@@ -162,7 +162,6 @@ classDiagram
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
-
 ```
  
 
