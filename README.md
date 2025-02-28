@@ -28,6 +28,27 @@ The project will be developed using Python, using the animation libraries like P
 ### Navigation Diagram
 ![Navigation diagram](images/navigation_diagram.png)
 
+#### Descriptions
+
+##### Starting Point
+- This is where the user begins their journey in the app. From here, they are taken to the Main Menu.
+
+##### Main Menu
+The central hub of the app. Users can choose from three options:
+- Play – Start a new game.
+- History – View past game records.
+- Exit – Close the app.
+
+##### Play Option
+- When the user selects Play, they are taken to the Levels Screen, where they can pick a level to play.
+- After selecting a level, they move to the Game Screen, where the actual gameplay happens.
+
+##### History Option
+- Choosing History takes the user to the Game History Screen, which shows past game results or progress.
+
+##### Exit Option
+- Selecting Exit closes the app, taking the user back to the start.
+
 ### Screen Layouts
 #### Main Menu
 ![Screen layout](images/main_menu.png)
