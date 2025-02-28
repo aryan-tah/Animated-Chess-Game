@@ -135,23 +135,8 @@ classDiagram
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
+
 ```
-    We added the following changes to our UML diagram:
-    - We added an animation class, so that we don’t have to include the animation function in any other class which
-    could violate the single responsibility principle. The pieces class contains the draw pieces and load pieces functions.
-    It could be argued that this might violate the single responsibility principle as we are drawing as well as loading pieces
-    from the same class, but the piece class is supposed to show pieces on the board which includes drawing as well as loading,
-    so it doesn’t violate that. It helped us because we could easily do the animations.
-    - We added a button class which contains the draw button function, so that we don’t have to keep a draw function in each class
-    using it. The menu class and chessGame class use button class for drawing buttons. Here we see the composition as both of these
-    classes have buttons. None of our classes have Liskov’s substitution solution principle.
-    - Initially our UML diagram violated the Interface segregation principle because our piece class had child classes like pawn, bishop
-    etc containing the move function for each which was unnecessary but we don’t have them now because move function as well as the
-    pieces are defined in the python chess library and no violation now. It saved us from writing a lot of code
-    - With the draw class we can create as many buttons as we want, without having to modify the code so no violation of open Closed
-    principle. It helped us to create the buttons for the main menu without writing a lot of code because we just had to put the correct
-    positions of the buttons in the draw function.
- 
 
  
  > ## Final deliverable
