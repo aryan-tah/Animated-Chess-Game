@@ -4,6 +4,8 @@ from config import SQUARE_SIZE
 from board import draw_board
 from pieces import draw_pieces, load_pieces, piece_images
 from animation import animate_move
+from ChessEngine import ChessEngine  # Import ChessEngine
+
 
 def main():
     pygame.init()
@@ -11,6 +13,9 @@ def main():
     clock = pygame.time.Clock()
 
     load_pieces()  # Load images for all pieces
+    # Initialize Stockfish engine
+    engine = ChessEngine("C:\\Users\\tanis\\Downloads\\CS\\CS -100\\cs-100 final project\\stockfish-windows-x86-64-avx2\\stockfish\\stockfish-windows-x86-64-avx2.exe")
+    engine.set_skill_level(20)  # Set the engine's skill level (0-20)
 
     board = chess.Board()
     selected_square = None      # For click-to-move selection.
@@ -79,6 +84,11 @@ def main():
                                              board.copy(), draw_board, draw_pieces)
                                 board.push(move)
                                 last_move_square = target_square
+                                # Make Stockfish move for black
+                                if board.turn == chess.BLACK:
+                                    best_move = engine.get_best_move(board)
+                                    board.push(best_move)
+                                    last_move_square = best_move.to_square
                             # Clear any selection after a move.
                             selected_square = None
                     else:
@@ -91,6 +101,11 @@ def main():
                                              board.copy(), draw_board, draw_pieces)
                                 board.push(move)
                                 last_move_square = target_square
+                                # Make Stockfish move for black
+                                if board.turn == chess.BLACK:
+                                    best_move = engine.get_best_move(board)
+                                    board.push(best_move)
+                                    last_move_square = best_move.to_square
                             selected_square = None
                         else:
                             # If nothing is selected and you click on a friendly piece,
@@ -105,6 +120,11 @@ def main():
                         if move in board.legal_moves:
                             board.push(move)
                             last_move_square = target_square
+                            # Make Stockfish move for black
+                            if board.turn == chess.BLACK:
+                                best_move = engine.get_best_move(board)
+                                board.push(best_move)
+                                last_move_square = best_move.to_square
                     # Clear drag-related variables.
                 dragging = False
                 dragging_piece = None
