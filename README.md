@@ -35,6 +35,13 @@ The project will be developed using Python, using the animation libraries like P
 #### Game Screen
 ![Screen layout](images/game_screen.png)
 
+#### Levels Screen
+![Screen layout](images/LevelsScreen.png)
+
+#### History
+![Screen layout](images/HistoryPage.png)
+
+
 ## Class Diagram
 ![Class Diagram](images/UML_Diagram_Template.png)
 
