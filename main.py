@@ -5,8 +5,6 @@ from board import draw_board
 from pieces import draw_pieces, load_pieces, piece_images
 from animation import animate_move
 from ChessEngine import ChessEngine  # Import ChessEngine
-
-
 def main():
     pygame.init()
     screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
@@ -15,7 +13,7 @@ def main():
     load_pieces()  # Load images for all pieces
     # Initialize Stockfish engine
     engine = ChessEngine("C:\\Users\\tanis\\Downloads\\CS\\CS -100\\cs-100 final project\\stockfish-windows-x86-64-avx2\\stockfish\\stockfish-windows-x86-64-avx2.exe")
-    engine.set_skill_level(20)  # Set the engine's skill level (0-20)
+    engine.set_skill_level(2)  # Set the engine's skill level (0-20)
 
     board = chess.Board()
     selected_square = None      # For click-to-move selection.
@@ -87,6 +85,10 @@ def main():
                                 # Make Stockfish move for black
                                 if board.turn == chess.BLACK:
                                     best_move = engine.get_best_move(board)
+                                
+                                    animate_move(screen, best_move.from_square, best_move.to_square,
+                                                 f"{'w' if board.piece_at(best_move.from_square).color == chess.WHITE else 'b'}{board.piece_at(best_move.from_square).symbol().upper()}",
+                                                 board.copy(), draw_board, draw_pieces)
                                     board.push(best_move)
                                     last_move_square = best_move.to_square
                             # Clear any selection after a move.
@@ -104,6 +106,9 @@ def main():
                                 # Make Stockfish move for black
                                 if board.turn == chess.BLACK:
                                     best_move = engine.get_best_move(board)
+                                    animate_move(screen, best_move.from_square, best_move.to_square,
+                                                 f"{'w' if board.piece_at(best_move.from_square).color == chess.WHITE else 'b'}{board.piece_at(best_move.from_square).symbol().upper()}",
+                                                 board.copy(), draw_board, draw_pieces)
                                     board.push(best_move)
                                     last_move_square = best_move.to_square
                             selected_square = None
@@ -123,6 +128,9 @@ def main():
                             # Make Stockfish move for black
                             if board.turn == chess.BLACK:
                                 best_move = engine.get_best_move(board)
+                                animate_move(screen, best_move.from_square, best_move.to_square,
+                                             f"{'w' if board.piece_at(best_move.from_square).color == chess.WHITE else 'b'}{board.piece_at(best_move.from_square).symbol().upper()}",
+                                             board.copy(), draw_board, draw_pieces)
                                 board.push(best_move)
                                 last_move_square = best_move.to_square
                     # Clear drag-related variables.
@@ -159,10 +167,6 @@ def main():
             winner = "White" if board.turn == chess.BLACK else "Black"
             show_game_over_popup(screen, winner)
             running = False
-
-
-
-        
 
         pygame.display.flip()
         clock.tick(60)
