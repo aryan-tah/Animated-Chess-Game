@@ -28,7 +28,7 @@ The project will be developed using Python, using the animation libraries like P
 ### Navigation Diagram
 ![Navigation diagram](images/navigation_diagram.png)
 
-#### Descriptions
+### Descriptions:
 
 ##### Starting Point
 - This is where the user begins their journey in the app. From here, they are taken to the Main Menu.
