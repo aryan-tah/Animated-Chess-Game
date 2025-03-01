@@ -49,6 +49,13 @@ The central hub of the app. Users can choose from three options:
 ##### Exit Option
 - Selecting Exit closes the app, taking the user back to the start.
 
+##### Level Screen
+- After Play button is selected, it takes you to the level screen, where it will let you choose the level of the engine the user will be playing against.
+
+##### Game over
+- When the user wins or loses, the game screen is changed to the game over screen, where we can see if the player won or not.
+- After game over, it takes you to main menu.
+
 
 
 ## Screen Layouts
