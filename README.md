@@ -56,7 +56,8 @@ The central hub of the app. Users can choose from three options:
 - When the user wins or loses, the game screen is changed to the game over screen, where we can see if the player won or not.
 - After game over, it takes you to main menu.
 
-
+##### History Screen
+- When the user selects the History option in the menu, it takes you the history screen where you could see the history of the player's game and it could also takes you to main menu.
 
 ## Screen Layouts
 
