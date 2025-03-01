@@ -58,6 +58,7 @@ The central hub of the app. Users can choose from three options:
 
 ##### History Screen
 - When the user selects the History option in the menu, it takes you the history screen where you could see the history of the player's game and it could also takes you to main menu.
+- It also shows the engine's level the player plays against. 
 
 ## Screen Layouts
 
@@ -65,17 +66,28 @@ The central hub of the app. Users can choose from three options:
 #### Main Menu
 ![Screen layout](images/main_menu.png)
 
-#### Game Screen
-![Screen layout](images/game_screen.png)
+- **Main Menuu** is the first screen where the user will interact and will be directed to their desired options that they select.
 
 #### Levels Screen
 ![Screen layout](images/LevelsScreen.png)
 
+- **Levels Screen** can be seen by the user when the user select the play option in the main menu and it will give the player the option to select different difficulties that he could play.
+
+#### Game Screen
+![Screen layout](images/game_screen.png)
+
+- **Game Screen** is the screen where you can see after the levels screen and where you could play the game.
+
 #### History
 ![Screen layout](images/HistoryPage.png)
 
+- **History Screen** is seen when the user select the Match History option in the main menu
+
 #### GameOver
 ![Screen layout](images/GameOver.png)
+
+- **Game Over Screen** is the screen the user sees when the game ends.
+- It shows if the player won or lost against the computer.
 
 
 ## Class Diagram
