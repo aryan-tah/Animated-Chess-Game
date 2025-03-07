@@ -11,7 +11,7 @@ def init_game():
     for piece in pieces:
         try:
             image = pygame.image.load(f'assets/piece_images/{piece}.png')
-            piece_images[piece] = pygame.transform.smoothscale(image, (SQUARE_SIZE - 10, SQUARE_SIZE - 10))  # Resize for better fit
+            piece_images[piece] = pygame.transform.smoothscale(image, (SQUARE_SIZE - 10, SQUARE_SIZE - 10))
         except pygame.error:
             print(f"Warning: Could not load image {piece}.png")
 
@@ -123,11 +123,11 @@ def main():
                             animate_move(screen, selected_square, square, piece_key, board_copy)
                         board.push(move)
                         if board.is_checkmate():
-                            game_over_pop_up(screen, "Checkmate by " + ("White" if board.turn == chess.BLACK else "Black"))
+                            show_game_over_popup(screen, "Checkmate by " + ("White" if board.turn == chess.BLACK else "Black"))
                             pygame.time.wait(100000)  # Wait a bit before closing
                             running = False
                         elif board.is_stalemate():
-                            game_over_pop_up(screen, "Stalemate")
+                            show_game_over_popup(screen, "Stalemate")
                             running = False
                     selected_square = None
 

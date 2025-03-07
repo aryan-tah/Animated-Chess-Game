@@ -15,13 +15,16 @@ def load_pieces():
         except pygame.error:
             print(f"Warning: Could not load image {piece}.png")
 
-def draw_pieces(screen, board):
+def draw_pieces(screen, board, flipped=False):
     for square in chess.SQUARES:
         piece = board.piece_at(square)
         if piece:
             piece_key = f"{'w' if piece.color == chess.WHITE else 'b'}{piece.symbol().upper()}"
             if piece_key in piece_images:
-                col, row = chess.square_file(square), 7 - chess.square_rank(square)
+                col, row = chess.square_file(square), chess.square_rank(square)
+                if flipped:
+                    col, row = 7 - col, 7 - row
                 piece_image = piece_images[piece_key]
-                piece_rect = piece_image.get_rect(center=(col * SQUARE_SIZE + SQUARE_SIZE // 2, row * SQUARE_SIZE + SQUARE_SIZE // 2))
+                piece_rect = piece_image.get_rect(center=(col * SQUARE_SIZE + SQUARE_SIZE // 2, (7 - row) * SQUARE_SIZE + SQUARE_SIZE // 2))
                 screen.blit(piece_image, piece_rect)
+

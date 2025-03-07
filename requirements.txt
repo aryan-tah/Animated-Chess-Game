@@ -1,0 +1,4 @@
+ChessEngine==0.3.4
+pygame
+python-chess
+stockfish
