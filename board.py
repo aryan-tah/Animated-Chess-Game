@@ -24,4 +24,3 @@ def draw_board(screen, board, selected_square=None, last_move_square=None, flipp
             if board.is_checkmate():
                 if square == king_square:
                     pygame.draw.rect(screen, CHECKMATE_COLOR, rect)
-
