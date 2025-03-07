@@ -2,10 +2,10 @@ import pygame
 import chess
 from config import SQUARE_SIZE, LIGHT_BROWN, DARK_BROWN, HIGHLIGHT_COLOR, CHECKMATE_COLOR
 
-def draw_board(screen, board, selected_square=None, last_move_square=None):
+def draw_board(screen, board, selected_square=None, last_move_square=None, flipped=False):
     for row in range(8):
         for col in range(8):
-            square = chess.square(col, 7 - row)
+            square = chess.square(col, 7 - row if not flipped else row)
             rect = pygame.Rect(col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE)
             base_color = LIGHT_BROWN if (row + col) % 2 == 0 else DARK_BROWN
             if square == selected_square or square == last_move_square:
