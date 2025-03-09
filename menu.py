@@ -1,5 +1,4 @@
 import pygame
-import sys
 from config import SQUARE_SIZE, MENU_BACKG_COLOR, HIGHLIGHT_COLOR
 
 pygame.init()
