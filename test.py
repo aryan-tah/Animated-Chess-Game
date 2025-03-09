@@ -1,8 +1,10 @@
 import unittest
 from main import store_match_history
 from chess import Move
+from menu import drawMenu, drawButton
 import os
 import json
+import pygame
 
 class TestStoreMatchHistory(unittest.TestCase):
     # For the first case we check if the match history file was created
@@ -53,4 +55,20 @@ class TestStoreMatchHistory(unittest.TestCase):
             history = json.load(file)
         self.assertTrue(len(history) == 2)
 
+class TestMenu(unittest.TestCase):
+    # Test if the image loads correctly
+    def test_image_loading(self):
+        try:
+            drawMenu()
+        except Exception as e:
+            self.fail(f"{type(e).__name__} thrown")
 
+    #Test if the buttons are created
+    def test_draw_button(self):
+        screen = pygame.Surface((600,600))
+        try:
+            testButton = drawButton(screen, (200,200), "TEST")
+        except Exception as e:
+            self.fail("Failed to make buttons")
+
+        self.assertIsInstance(testButton, pygame.Rect)

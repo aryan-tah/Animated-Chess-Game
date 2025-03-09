@@ -1,4 +1,5 @@
 import pygame
+import sys
 from config import SQUARE_SIZE, MENU_BACKG_COLOR, HIGHLIGHT_COLOR
 
 pygame.init()
@@ -64,7 +65,6 @@ def drawModeMenu(screen):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-                pygame.quit()
                 return
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if onevone_button.collidepoint(event.pos):
