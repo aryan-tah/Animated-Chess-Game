@@ -250,17 +250,43 @@ We made the following improvements to our UML diagram:
 
 These changes improved code maintainability, reusability, and adherence to SOLID principles.  
 
- 
- > ## Final deliverable
- > All group members will give a demo to the reader during lab time. ou should schedule your demo on Calendly with the same reader who took your second scrum meeting. The reader will check the demo and the project GitHub repository and ask a few questions to all the team members. 
- > Before the demo, you should do the following:
- > * Complete the sections below (i.e. Screenshots, Installation/Usage, Testing)
- > * Plan one more sprint (that you will not necessarily complete before the end of the quarter). Your In-progress and In-testing columns should be empty (you are not doing more work currently) but your TODO column should have a full sprint plan in it as you have done before. This should include any known bugs (there should be some) or new features you would like to add. These should appear as issues/cards on your Project board.
- > * Make sure your README file and Project board are up-to-date reflecting the current status of your project (e.g. any changes that you have made during the project such as changes to your class diagram). Previous versions should still be visible through your commit history.
->  * Each team member should also submit the Peer Evaluation Form on Canvas for this final phase. In this form, you need to fill in the names of all team members, the percentage of work contributed by each member for the final phase, and a description of their contributions. Remember that each team member should submit the form individually.
- 
- ## Screenshots
- > Screenshots of the input/output after running your application
+## Screenshots
+
+> Below are screenshots showcasing different parts of the application, illustrating the interface and functionality in action.
+
+### 🏠 **Main Menu**
+The main menu provides access to different game modes, match history, and settings. Players can start a new game, view match history, or exit.
+
+![Main Menu](images/real_main_menu.png)
+
+---
+
+### 📶 **Levels Screen**
+The levels screen allows players to select the AI difficulty level. Higher levels correspond to stronger AI opponents.
+
+![Levels Screen](images/real_levels_screen.png)
+
+---
+
+### 🤖 **AI Player Screen**
+In this mode, the player competes against the AI. The Stockfish engine calculates optimal moves based on the selected difficulty.
+
+![AI Player Screen](images/real_ai_player_screen.png)
+
+---
+
+### 👥 **One vs One Screen**
+This mode allows two players to compete on the same device. The board flips after every move allowing the other user to play. 
+
+![One vs One Screen](images/real_one_v_one_screen.png)
+
+---
+
+### 📜 **Match History Screen**
+The match history screen displays past games with options to replay them move-by-move.
+
+![Match History Screen](images/real_match_history_screen.png)
+
  ## Installation/Usage
 1. Install the required dependencies:
    ```
