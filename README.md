@@ -200,6 +200,11 @@ classDiagram
     class LevelsScreen {
         +displayLevels(screen)
     }
+    
+    %% New class: Promotion handles pawn promotion.
+    class Promotion {
+        +promotion_screen(screen, color_pieces) : chess.Piece
+    }
 
     %% Relationships
 
@@ -208,6 +213,7 @@ classDiagram
     UIComponent <|-- Menu
     UIComponent <|-- MatchHistoryViewer
     UIComponent <|-- LevelsScreen
+    UIComponent <|-- Promotion
 
     %% Composition: Main manages core game components.
     Main *-- Board : composes
@@ -215,10 +221,11 @@ classDiagram
     Main *-- Animation : composes
     Main *-- ChessGame : composes
 
-    %% Aggregation: Main interacts with Menu, MatchHistoryViewer and LevelsScreen.
+    %% Aggregation: Main interacts with Menu, MatchHistoryViewer, LevelsScreen and Promotion.
     Main o-- Menu : aggregates
     Main o-- MatchHistoryViewer : aggregates
     Main o-- LevelsScreen : aggregates
+    Main o-- Promotion : aggregates
 
     %% Composition: Menu owns buttons.
     Menu *-- Button : composes
@@ -237,7 +244,7 @@ classDiagram
     Menu --> Config : uses
     MatchHistoryViewer --> Config : uses
     LevelsScreen --> Config : uses
-
+    Promotion --> Config : uses
 ```
 ## Changes to Our UML Diagram
 
