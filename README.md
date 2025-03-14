@@ -260,40 +260,7 @@ These changes improved code maintainability, reusability, and adherence to SOLID
  ## Screenshots
  > Screenshots of the input/output after running your application
  ## Installation/Usage
-  # Chess Game
-
-## Setup
-
-1. Install the required dependencies:
-    ```sh
-    pip install -r requirements.txt
-    ```
-
-2. Set the `CHESS_ENGINE_PATH` environment variable to the path of your Stockfish engine executable.
-
-### On Windows (Command Prompt):
-    ```sh
-    set CHESS_ENGINE_PATH=C:\path\to\stockfish.exe
-    ```
-
-### On Windows (PowerShell):
-    ```sh
-    $env:CHESS_ENGINE_PATH="C:\path\to\stockfish.exe"
-    ```
-
-### On macOS/Linux:
-    ```sh
-    export CHESS_ENGINE_PATH=/path/to/stockfish
-    ```
-
-3. Run the game:
-    ```sh
-    python main.py
-    ```
-
-## Usage
-
-- Follow the on-screen instructions to play the game.
+ > Instructions on installing and running your application
  ## Testing
  > How was your project tested/validated? If you used CI, you should have a "build passing" badge in this README.
  
