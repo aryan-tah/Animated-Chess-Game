@@ -91,7 +91,7 @@ def highlight_checkmated_king(screen, board):
         icon_y = king_row * SQUARE_SIZE  # top of the square
         screen.blit(checkmate_icon, (icon_x, icon_y))
 
-        
+
 def main():
     screen = pygame.display.set_mode((8 * SQUARE_SIZE, 8 * SQUARE_SIZE))
     pygame.display.set_caption("Chess Game")
@@ -114,7 +114,7 @@ def main():
                     if board.piece_at(square):  
                         selected_square = square
                 else:
-                    move = chess.Move(selected_square, square)
+                    move = chess.Move(selected_square, square) 
                     if move in board.legal_moves:
                         piece = board.piece_at(selected_square)
                         if piece:
