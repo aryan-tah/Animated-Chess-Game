@@ -216,7 +216,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                                                             sound = play_sound(is_capture, is_castling)
                                                             sound.play()
                                                             selected_piece= promotion_screen(screen, piece.color)
-                                                            print("Selected piece number: ",selected_piece)
+                                                            
                                                             if selected_piece == 5:
                                                                 move = chess.Move(dragging_from_square, target_square, promotion=chess.QUEEN)
                                                             elif selected_piece == 4:
@@ -241,7 +241,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                                                             sound = play_sound(is_capture, is_castling)
                                                             sound.play()
                                                             selected_piece= promotion_screen(screen, piece.color)
-                                                            print("Selected piece number: ",selected_piece)
+                                                            
                                                             if selected_piece == 5:
                                                                 move = chess.Move(dragging_from_square, target_square, promotion=chess.QUEEN)
                                                             elif selected_piece == 4:
@@ -268,7 +268,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                                                             sound = play_sound(is_capture, is_castling)
                                                             sound.play()
                                                             selected_piece= promotion_screen(screen, piece.color)
-                                                            print("Selected piece number: ",selected_piece)
+                                                            
                                                             if selected_piece == 5:
                                                                 move = chess.Move(dragging_from_square, target_square, promotion=chess.QUEEN)
                                                             elif selected_piece == 4:
@@ -293,11 +293,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                                                             sound = play_sound(is_capture, is_castling)
                                                             sound.play()
                                                             selected_piece= promotion_screen(screen, piece.color)
-                                                            
 
-
-
-                                                            print("Selected piece number: ",selected_piece)
                                                             if selected_piece == 5:
                                                                 move = chess.Move(dragging_from_square, target_square, promotion=chess.QUEEN)
                                                             elif selected_piece == 4:
