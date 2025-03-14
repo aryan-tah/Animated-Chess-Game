@@ -264,8 +264,9 @@ These changes improved code maintainability, reusability, and adherence to SOLID
    ```
    pip install -r requirements.txt
    ```
-   
-2. Set the `CHESS_ENGINE_PATH` environment variable to the path of your Stockfish engine executable.
+2. Download stockfish from the link [Download stockfish application](https://stockfishchess.org/download/). And to implement the stockfish, you should assign a path for the application in the variable `CHESS_ENGINE_PATH`.
+ 
+3. Set the `CHESS_ENGINE_PATH` environment variable to the path of your Stockfish engine executable.
 
     ### On Windows (Command Prompt):
         set CHESS_ENGINE_PATH=C:\path\to\stockfish.exe
@@ -278,7 +279,7 @@ These changes improved code maintainability, reusability, and adherence to SOLID
         export CHESS_ENGINE_PATH=/path/to/stockfish
   
 
-3. Run the game:
+4. Run the game:
 
        python main.py
   
