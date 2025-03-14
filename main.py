@@ -1,11 +1,13 @@
 import pygame
 import chess
+import math
+import json
 from config import SQUARE_SIZE
 from board import draw_board
 from pieces import draw_pieces, load_pieces, piece_images
 from animation import animate_move
 from pygame import mixer
-import json
+from create_arrows import draw_arrows 
 
 def store_match_history(move_stack, winner, is_ai, engine_skill):
     moves = []
@@ -21,21 +23,16 @@ def store_match_history(move_stack, winner, is_ai, engine_skill):
 
     try:
         with open("match_history.txt", "r") as file:
-           full_match_history = json.load(file)  
+            full_match_history = json.load(file)  
     except (FileNotFoundError, json.JSONDecodeError):
         full_match_history = []
 
     full_match_history.append(match_history)
 
     with open("match_history.txt", "w") as file:
-        json.dump(full_match_history, file, indent = 4)
-
+        json.dump(full_match_history, file, indent=4)
 
 def get_board_square(pos, flipped):
-    """
-    Convert a mouse position (x, y) to a chess square.
-    If flipped is True, invert the coordinates accordingly.
-    """
     mouse_x, mouse_y = pos
     col = mouse_x // SQUARE_SIZE
     row = mouse_y // SQUARE_SIZE
@@ -43,6 +40,19 @@ def get_board_square(pos, flipped):
         col = 7 - col
         row = 7 - row
     return chess.square(col, 7 - row)
+
+def square_to_pixel(square, flipped):
+    file = chess.square_file(square)
+    rank = chess.square_rank(square)
+    if flipped:
+        # When flipped, reverse file and draw rank from the top.
+        x = (7 - file) * SQUARE_SIZE
+        y = rank * SQUARE_SIZE
+    else:
+        # Normal orientation: file increases to the right, rank drawn from the bottom.
+        x = file * SQUARE_SIZE
+        y = (7 - rank) * SQUARE_SIZE
+    return x, y
 
 def run_game(is_ai=False, engine_path=None, engine_skill=2):
     mixer.init() 
@@ -66,20 +76,21 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
     last_move_square = None
     dragging = False
     drag_start_pos = None
-    dragged = False  # Flag to indicate if a move was actually dragged
+    dragged = False
     dragging_piece = None
     dragging_piece_key = None
     dragging_from_square = None
     dragging_offset_x = 0
     dragging_offset_y = 0
-    flipped = False  # For one-vs-one mode: flip board after each move
-
+    flipped = False  
     DRAG_THRESHOLD = 10
-    check_square = None  # Will store the king's square (in board coordinates) when in check.
+    check_square = None
+    arrows = []           
+    arrow_dragging = False
+    arrow_start_square = None
 
     running = True
     while running:
-        # Reset check_square each loop.
         check_square = None
 
         for event in pygame.event.get():
@@ -87,21 +98,37 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                 running = False
                 break
 
+            # Left-click: handle piece dragging/moving.
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 drag_start_pos = event.pos
-                dragged = False  # Reset dragged flag on new press
-                square = get_board_square(event.pos, flipped if not is_ai else False)
-                piece = board.piece_at(square)
-                if piece and piece.color == board.turn:
+                dragged = False
+                square_clicked = get_board_square(event.pos, flipped)
+                if selected_square is not None:
                     dragging = True
-                    dragging_from_square = square
-                    dragging_piece = piece
-                    dragging_piece_key = f"{'w' if piece.color == chess.WHITE else 'b'}{piece.symbol().upper()}"
-                    col = event.pos[0] // SQUARE_SIZE
-                    row = event.pos[1] // SQUARE_SIZE
-                    square_top_left = (col * SQUARE_SIZE, row * SQUARE_SIZE)
+                    dragging_from_square = selected_square
+                    dragging_piece = board.piece_at(selected_square)
+                    if dragging_piece:
+                        dragging_piece_key = f"{'w' if dragging_piece.color == chess.WHITE else 'b'}{dragging_piece.symbol().upper()}"
+                    else:
+                        dragging_piece_key = None
+                    square_top_left = square_to_pixel(selected_square, flipped)
                     dragging_offset_x = event.pos[0] - square_top_left[0]
                     dragging_offset_y = event.pos[1] - square_top_left[1]
+                else:
+                    piece = board.piece_at(square_clicked)
+                    if piece and piece.color == board.turn:
+                        dragging = True
+                        dragging_from_square = square_clicked
+                        dragging_piece = piece
+                        dragging_piece_key = f"{'w' if piece.color == chess.WHITE else 'b'}{piece.symbol().upper()}"
+                        square_top_left = square_to_pixel(square_clicked, flipped)
+                        dragging_offset_x = event.pos[0] - square_top_left[0]
+                        dragging_offset_y = event.pos[1] - square_top_left[1]
+
+            # Right-click: start arrow drawing.
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
+                arrow_start_square = get_board_square(event.pos, flipped)
+                arrow_dragging = True
 
             elif event.type == pygame.MOUSEMOTION:
                 if dragging and drag_start_pos:
@@ -109,64 +136,37 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                     dy = event.pos[1] - drag_start_pos[1]
                     if (dx**2 + dy**2)**0.5 > DRAG_THRESHOLD:
                         dragged = True
+                # Arrow preview will be drawn later in the main loop.
 
-            elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-                drag_end_pos = event.pos
-                # Calculate overall drag distance.
-                if drag_start_pos:
-                    dx = drag_end_pos[0] - drag_start_pos[0]
-                    dy = drag_end_pos[1] - drag_start_pos[1]
-                    dist = (dx**2 + dy**2)**0.5
-                else:
-                    dist = 0
-
-                target_square = get_board_square(event.pos, flipped if not is_ai else False)
-
-                # Helper: choose appropriate sound (prioritizes check sound).
-                def play_sound(is_capture, is_castling):
-                    if board.is_check():
-                        return check_sound
-                    elif is_castling:
-                        return castle_sound
-                    elif is_capture:
-                        return capture_sound
+            elif event.type == pygame.MOUSEBUTTONUP:
+                if event.button == 1:
+                    drag_end_pos = event.pos
+                    if drag_start_pos:
+                        dx = drag_end_pos[0] - drag_start_pos[0]
+                        dy = drag_end_pos[1] - drag_start_pos[1]
+                        dist = (dx**2 + dy**2)**0.5
                     else:
-                        return move_sound
+                        dist = 0
 
-                if dragging:
-                    if dragged:
-                        # Drag-and-drop move: do not animate.
-                        move = chess.Move(dragging_from_square, target_square)
-                        if move in board.legal_moves:
-                            is_capture = board.is_capture(move)
-                            is_castling = board.is_castling(move)
-                            board.push(move)
-                            move_stack = board.move_stack
-                            sound = play_sound(is_capture, is_castling)
-                            sound.play()
-                            if board.is_check():
-                                check_square = board.king(board.turn)
-                            last_move_square = target_square
-                            if not is_ai:
-                                flipped = not flipped
-                            selected_square = None
-                    else:
-                        # Not really dragged – treat as a click.
-                        if target_square == dragging_from_square:
-                            # Toggle selection on click.
-                            if selected_square == dragging_from_square:
-                                selected_square = None
-                            else:
-                                selected_square = dragging_from_square
+                    target_square = get_board_square(event.pos, flipped)
+
+                    def play_sound(is_capture, is_castling):
+                        if board.is_check():
+                            return check_sound
+                        elif is_castling:
+                            return castle_sound
+                        elif is_capture:
+                            return capture_sound
                         else:
+                            return move_sound
+
+                    if dragging:
+                        if dragged:
+                            # Drag-and-drop move.
                             move = chess.Move(dragging_from_square, target_square)
                             if move in board.legal_moves:
                                 is_capture = board.is_capture(move)
                                 is_castling = board.is_castling(move)
-                                animate_move(screen, dragging_from_square, target_square,
-                                             dragging_piece_key, board.copy(), draw_board, draw_pieces)
-                                pygame.display.flip()
-                                pygame.time.wait(50)
                                 board.push(move)
                                 move_stack = board.move_stack
                                 sound = play_sound(is_capture, is_castling)
@@ -177,64 +177,69 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                                 if not is_ai:
                                     flipped = not flipped
                                 selected_square = None
-                    # End of dragging branch.
-                else:
-                    # No dragging: process a normal click move.
-                    if selected_square is not None:
-                        move = chess.Move(selected_square, target_square)
-                        if move in board.legal_moves:
-                            is_capture = board.is_capture(move)
-                            is_castling = board.is_castling(move)
-                            piece_key = f"{'w' if board.piece_at(selected_square).color == chess.WHITE else 'b'}{board.piece_at(selected_square).symbol().upper()}"
-                            animate_move(screen, selected_square, target_square,
-                                         piece_key, board.copy(), draw_board, draw_pieces)
-                            pygame.display.flip()
-                            pygame.time.wait(50)
-                            board.push(move)
-                            move_stack = board.move_stack
-                            sound = play_sound(is_capture, is_castling)
-                            sound.play()
-                            if board.is_check():
-                                check_square = board.king(board.turn)
-                            last_move_square = target_square
-                            if not is_ai:
-                                flipped = not flipped
-                            selected_square = None
-                    else:
-                        # Try to select a piece on click.
-                        piece = board.piece_at(target_square)
-                        if piece and piece.color == board.turn:
-                            selected_square = target_square
+                        else:
+                            arrows.clear()
+                            # Click: toggle selection or attempt move.
+                            if target_square == dragging_from_square:
+                                selected_square = None if selected_square == dragging_from_square else dragging_from_square
+                            else:
+                                move = chess.Move(dragging_from_square, target_square)
+                                if move in board.legal_moves:
+                                    is_capture = board.is_capture(move)
+                                    is_castling = board.is_castling(move)
+                                    animate_move(screen, dragging_from_square, target_square,
+                                                 dragging_piece_key, board.copy(), draw_board, draw_pieces)
+                                    pygame.display.flip()
+                                    pygame.time.wait(50)
+                                    board.push(move)
+                                    move_stack = board.move_stack
+                                    sound = play_sound(is_capture, is_castling)
+                                    sound.play()
+                                    if board.is_check():
+                                        check_square = board.king(board.turn)
+                                    last_move_square = target_square
+                                    if not is_ai:
+                                        flipped = not flipped
+                                    selected_square = None
+                        # Reset left-click dragging variables.
+                        dragging = False
+                        dragging_piece = None
+                        dragging_piece_key = None
+                        dragging_from_square = None
+                        drag_start_pos = None
+                        dragged = False
 
-                # Reset drag-related variables.
-                dragging = False
-                dragging_piece = None
-                dragging_piece_key = None
-                dragging_from_square = None
-                drag_start_pos = None
-                dragged = False
+                        arrows.clear()
 
-                if is_ai and board.turn == chess.BLACK:
-                    best_move = engine.get_best_move(board)
-                    if best_move and best_move in board.legal_moves:
-                        is_capture = board.is_capture(best_move)
-                        is_castling = board.is_castling(best_move)
-                        piece_key = f"{'w' if board.piece_at(best_move.from_square).color == chess.WHITE else 'b'}{board.piece_at(best_move.from_square).symbol().upper()}"
-                        animate_move(screen, best_move.from_square, best_move.to_square,
-                                     piece_key, board.copy(), draw_board, draw_pieces)
-                        pygame.display.flip()
-                        pygame.time.wait(50)
-                        board.push(best_move)
-                        move_stack = board.move_stack
-                        sound = play_sound(is_capture, is_castling)
-                        sound.play()
-                        if board.is_check():
-                            check_square = board.king(board.turn)
-                        last_move_square = best_move.to_square
+                        if is_ai and board.turn == chess.BLACK:
+                            best_move = engine.get_best_move(board)
+                            if best_move and best_move in board.legal_moves:
+                                is_capture = board.is_capture(best_move)
+                                is_castling = board.is_castling(best_move)
+                                piece_key = f"{'w' if board.piece_at(best_move.from_square).color == chess.WHITE else 'b'}{board.piece_at(best_move.from_square).symbol().upper()}"
+                                animate_move(screen, best_move.from_square, best_move.to_square,
+                                             piece_key, board.copy(), draw_board, draw_pieces)
+                                pygame.display.flip()
+                                pygame.time.wait(50)
+                                board.push(best_move)
+                                move_stack = board.move_stack
+                                sound = play_sound(is_capture, is_castling)
+                                sound.play()
+                                if board.is_check():
+                                    check_square = board.king(board.turn)
+                                last_move_square = best_move.to_square
 
-        # Draw board first...
+                elif event.button == 3:
+                    # Finalize arrow drawing.
+                    if arrow_dragging:
+                        arrow_end_square = get_board_square(event.pos, flipped)
+                        if arrow_start_square != arrow_end_square:
+                            arrows.append((arrow_start_square, arrow_end_square))
+                        arrow_dragging = False
+                        arrow_start_square = None
+
+        # Draw board and pieces.
         draw_board(screen, board, selected_square, last_move_square, flipped)
-        # ... then draw pieces.
         if dragging and dragging_from_square is not None:
             temp_board = board.copy()
             temp_board.remove_piece_at(dragging_from_square)
@@ -249,7 +254,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                 pos_y = my - dragging_offset_y
                 screen.blit(piece_img, (pos_x, pos_y))
                 
-        # Finally, draw the red highlight on top for king in check.
+        # Highlight king in check.
         if check_square is not None:
             file = chess.square_file(check_square)
             rank = chess.square_rank(check_square)
@@ -262,6 +267,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
             rect = pygame.Rect(col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE)
             pygame.draw.rect(screen, (255, 0, 0), rect, 4)
 
+        # End-of-game: checkmate.
         if board.is_checkmate():
             from chess_game import highlight_checkmated_king, show_game_over_popup
             highlight_checkmated_king(screen, board)
@@ -269,9 +275,16 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
             pygame.display.flip()
             pygame.time.wait(2000)
             winner = "White" if board.turn == chess.BLACK else "Black"
-            store_match_history(move_stack, winner, is_ai, engine_skill)
+            store_match_history(board.move_stack, winner, is_ai, engine_skill)
             show_game_over_popup(screen, winner)
             running = False
+
+        # Draw finalized arrows.
+        draw_arrows(screen, arrows, flipped=flipped)
+        # Draw preview arrow (while right-click dragging).
+        if arrow_dragging and arrow_start_square is not None:
+            preview_end = get_board_square(pygame.mouse.get_pos(), flipped)
+            draw_arrows(screen, [(arrow_start_square, preview_end)], flipped=flipped)
 
         pygame.display.flip()
         clock.tick(120)
