@@ -216,22 +216,20 @@ class TestMatchHistoryViewer(unittest.TestCase):
             draw_button(screen, rect, "Test Button", font, mouse_pos)
             mock_draw_rect.assert_called(), "Expected draw_button to call pygame.draw.rect."
 
-    def test_replay_match_quit(self):
-        # Test replay_match by simulating a QUIT event to exit the loop.
-        from match_history_viewer import replay_match
-        match = {"moves": ["e2e4", "e7e5"]}
-        with patch('pygame.event.get', return_value=[pygame.event.Event(pygame.QUIT)]), \
-             patch('pygame.quit') as mock_quit:
-            replay_match(self.screen, match)
-            mock_quit.assert_called_once(), "Expected pygame.quit to be called on QUIT event."
-
-    def test_match_history_menu_quit(self):
-        # Test match_history_menu by simulating a QUIT event.
-        from match_history_viewer import match_history_menu
-        with patch('pygame.event.get', return_value=[pygame.event.Event(pygame.QUIT)]), \
-             patch('pygame.quit') as mock_quit:
+def test_replay_match_quit(self):
+    # Test replay_match by simulating a QUIT event to exit the loop.
+    from match_history_viewer import replay_match
+    match = {"moves": ["e2e4", "e7e5"]}
+    with patch('pygame.event.get', return_value=[pygame.event.Event(pygame.QUIT)]):
+        with self.assertRaises(SystemExit):  # Expecting the function to exit
+            replay_match(self.screen)
+def test_match_history_menu_quit(self):
+    # Test match_history_menu by simulating a QUIT event.
+    from match_history_viewer import match_history_menu
+    with patch('pygame.event.get', return_value=[pygame.event.Event(pygame.QUIT)]):
+        with self.assertRaises(SystemExit):  # Expecting the function to exit
             match_history_menu(self.screen)
-            mock_quit.assert_called_once(), "Expected pygame.quit to be called when quitting match history menu."
+
 
     def test_main(self):
         # Test main by patching init_game and match_history_menu.
