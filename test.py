@@ -10,7 +10,25 @@ from animation import animate_move
 from chess import Move
 import os
 import json
+import levels
+from config import SQUARE_SIZE
 
+class CustomTextTestResult(unittest.TextTestResult):
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.stream.writeln(f"{self.getDescription(test)} - PASSED ✅")
+
+    def addFailure(self, test, err):
+        super().addFailure(test, err)
+        self.stream.writeln(f"{self.getDescription(test)} failed - FAILED ❌")
+
+    def addError(self, test, err):
+        super().addError(test, err)
+        self.stream.writeln(f"{self.getDescription(test)} failed - FAILED ❌")
+
+# Custom test runner that uses the CustomTextTestResult.
+class CustomTextTestRunner(unittest.TextTestRunner):
+    resultclass = CustomTextTestResult
 # --------------------------
 # Tests for chess_game.py, pieces.py, main.py, and menu.py
 # --------------------------
@@ -364,6 +382,34 @@ class TestAnimateMove(unittest.TestCase):
                     # Check that tick is always called with the argument 60.
                     for call in dummy_clock.tick.call_args_list:
                         self.assertEqual(call[0][0], 60, "Clock.tick should be called with 60.")
+# --------------------------
+# Tests for levels (levels.py)
+# --------------------------
+class TestLevelsFunctions(unittest.TestCase):
+    @patch('pygame.display.set_mode')
+    def test_ensure_display_returns_surface(self, mock_set_mode):
+        # Return an actual pygame.Surface so that drawing functions work
+        dummy_surface = pygame.Surface((11 * SQUARE_SIZE, 8 * SQUARE_SIZE))
+        mock_set_mode.return_value = dummy_surface
+        
+        result = levels.ensure_display()
+        self.assertIs(result, dummy_surface)
+        self.assertEqual(result.get_size(), (11 * SQUARE_SIZE, 8 * SQUARE_SIZE))
+
+    @patch('levels.run_game')
+    def test_start_level_1(self, mock_run_game):
+        levels.start_level(1)
+        mock_run_game.assert_called_once_with(is_ai=True, engine_skill=1)
+
+    @patch('levels.run_game')
+    def test_start_level_2(self, mock_run_game):
+        levels.start_level(2)
+        mock_run_game.assert_called_once_with(is_ai=True, engine_skill=2)
+
+    @patch('levels.run_game')
+    def test_start_level_3(self, mock_run_game):
+        levels.start_level(3)
+        mock_run_game.assert_called_once_with(is_ai=True, engine_skill=3)
 
 if __name__ == '__main__':
-    unittest.main()
+ 	unittest.main(testRunner=CustomTextTestRunner(verbosity=2))
