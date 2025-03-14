@@ -19,8 +19,8 @@ The project will be developed using Python, using the animation libraries like P
 ### Key Features
 
 - **Standard Chess Gameplay**: The game will strictly follow the traditional rules of chess, ensuring a familiar and fair experience for players. It will be support local 1v1's and a match against an AI Bot. 
-- **Animated Chessboard**: Players will witness pieces engaging in battle, with detailed animations that depict each move and interaction.
-- **Kill Animations**: Special animations will highlight when a piece is captured, adding a cinematic touch to the gameplay. Each kill animation will be unique with respect to the piece which is being captured. 
+- **Animated Chessboard**: Players will witness with animation that depict each move and interaction.
+
 
 ### User Interaction
 
