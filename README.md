@@ -1,3 +1,5 @@
+[![Python Testing](https://github.com/cs100/final-project-cs100_sec_23_group12/actions/workflows/python-package.yml/badge.svg)](https://github.com/cs100/final-project-cs100_sec_23_group12/actions/workflows/python-package.yml)
+
 # Animated Chess Game
 ### Authors:
 - [Aryan Tah](https://github.com/AryanTah2005)
@@ -287,6 +289,48 @@ These changes improved code maintainability, reusability, and adherence to SOLID
 ## Usage
 
 - Follow the on-screen instructions to play the game.
- ## Testing
- > How was your project tested/validated? If you used CI, you should have a "build passing" badge in this README.
- 
+ ## Testing Overview
+
+This project includes automated **unit tests** to ensure correctness, stability, and smooth execution of all key features.
+
+
+## Testing
+
+### How the Test Cases Work
+
+Each module is tested independently using Python’s built-in `unittest` framework along with **mocking techniques** to simulate game behavior without requiring manual input. We’ve also integrated a custom test runner that outputs detailed status messages for every test case:
+
+- **Passing tests** are displayed as:  
+  `TestCaseName - PASSED ✅`
+- **Failing or errored tests** are displayed as:  
+  `TestCaseName - FAILED ❌`
+
+Below is an overview of the test coverage for key modules:
+
+#### ✅ **Chess Engine (`chess_engine.py`)**
+- Verifies that the AI selects optimal moves.
+- Tests adjustments to the engine's skill level.
+- Ensures proper cleanup and resource management for the Stockfish engine.
+
+#### ✅ **Board Rendering (`board.py`)**
+- Validates that the chessboard is rendered correctly.
+- Checks that highlights are applied for selected squares, checks, and checkmates.
+
+#### ✅ **Move Animation (`animation.py`)**
+- Ensures smooth animation of chess pieces between squares.
+- Mocks `pygame.display.flip()` to confirm that screen updates occur as expected during animations.
+
+#### ✅ **Match History (`match_history_viewer.py`)**
+- Confirms that match history is correctly saved to and loaded from file.
+- Simulates user interactions for replaying matches.
+
+#### ✅ **Game UI & Menu (`menu.py`, `main.py`)**
+- Verifies that buttons render correctly and respond to user input.
+- Simulates menu navigation and button click events.
+
+### Running the Tests
+
+To run all tests with the custom output messages, execute one of the following commands:
+
+```bash
+python test.py
