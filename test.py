@@ -72,5 +72,3 @@ class TestStoreMatchHistory(unittest.TestCase):
         with open("match_history.txt", "r") as file:
             history = json.load(file)
         self.assertTrue(len(history) == 2)
-
-
