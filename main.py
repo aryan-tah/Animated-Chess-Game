@@ -4,7 +4,32 @@ from config import SQUARE_SIZE
 from board import draw_board
 from pieces import draw_pieces, load_pieces, piece_images
 from animation import animate_move
-from pygame import mixer 
+from pygame import mixer
+import json
+
+def store_match_history(move_stack, winner, is_ai, engine_skill):
+    moves = []
+    for move in move_stack:
+        moves.append(move.uci())
+
+    match_history = {
+        "winner": winner,
+        "moves": moves,
+        "is_ai": is_ai,
+        "engine_level": engine_skill
+    }
+
+    try:
+        with open("match_history.txt", "r") as file:
+           full_match_history = json.load(file)  
+    except (FileNotFoundError, json.JSONDecodeError):
+        full_match_history = []
+
+    full_match_history.append(match_history)
+
+    with open("match_history.txt", "w") as file:
+        json.dump(full_match_history, file, indent = 4)
+
 
 def get_board_square(pos, flipped):
     """
@@ -116,6 +141,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                             is_capture = board.is_capture(move)
                             is_castling = board.is_castling(move)
                             board.push(move)
+                            move_stack = board.move_stack
                             sound = play_sound(is_capture, is_castling)
                             sound.play()
                             if board.is_check():
@@ -142,6 +168,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                                 pygame.display.flip()
                                 pygame.time.wait(50)
                                 board.push(move)
+                                move_stack = board.move_stack
                                 sound = play_sound(is_capture, is_castling)
                                 sound.play()
                                 if board.is_check():
@@ -164,6 +191,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                             pygame.display.flip()
                             pygame.time.wait(50)
                             board.push(move)
+                            move_stack = board.move_stack
                             sound = play_sound(is_capture, is_castling)
                             sound.play()
                             if board.is_check():
@@ -197,6 +225,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
                         pygame.display.flip()
                         pygame.time.wait(50)
                         board.push(best_move)
+                        move_stack = board.move_stack
                         sound = play_sound(is_capture, is_castling)
                         sound.play()
                         if board.is_check():
@@ -240,6 +269,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
             pygame.display.flip()
             pygame.time.wait(2000)
             winner = "White" if board.turn == chess.BLACK else "Black"
+            store_match_history(move_stack, winner, is_ai, engine_skill)
             show_game_over_popup(screen, winner)
             running = False
 
