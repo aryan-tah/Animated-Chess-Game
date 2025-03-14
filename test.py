@@ -12,6 +12,7 @@ import os
 import json
 import levels
 from config import SQUARE_SIZE
+from promotion import promotion_screen
 
 class CustomTextTestResult(unittest.TextTestResult):
     def addSuccess(self, test):
@@ -408,6 +409,100 @@ class TestLevelsFunctions(unittest.TestCase):
     def test_start_level_3(self, mock_run_game):
         levels.start_level(3)
         mock_run_game.assert_called_once_with(is_ai=True, engine_skill=3)
+# --------------------------
+# Tests for promotion (promotion.py)
+# --------------------------
 
+class TestPromotionScreen(unittest.TestCase):
+    def setUp(self):
+        pygame.init()
+        # Create an off-screen surface to simulate the screen (no actual window opens)
+        self.screen = pygame.Surface((500, 300))
+    
+    def tearDown(self):
+        pygame.quit()
+
+    def get_click_event(self, option_index):
+        """
+        Calculate the simulated mouse click event position for a given promotion option index.
+        The promotion_screen function displays options ["Q", "R", "B", "N"].
+        """
+        # The calculations inside promotion_screen:
+        #   total_width = len(options)*100 - 20, where len(options)==4 --> total_width = 400 - 20 = 380.
+        #   start_x = (screen_width - total_width) // 2 = (500 - 380)//2 = 60
+        #   y = screen_height // 2 = 150
+        start_x = 60
+        y = 150
+        # For each option, its x coordinate starts at: start_x + i * 100 and has width 80.
+        # We'll click at 10 pixels inside the rect: (start_x + option_index*100 + 10, y + 10)
+        click_x = start_x + option_index * 100 + 10
+        click_y = y + 10
+        return pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(click_x, click_y))
+
+    @patch('pygame.font.Font')
+    @patch('pygame.image.load')
+    @patch('pygame.transform.scale')
+    @patch('pygame.display.flip')
+    @patch('pygame.event.get')
+    def test_promotion_screen_white_returns_each_piece(self, mock_event_get, mock_flip, mock_transform_scale, mock_image_load, mock_font):
+        # Setup dummy surface for images and font rendering
+        dummy_piece_surface = pygame.Surface((80, 80))
+        mock_image_load.return_value = dummy_piece_surface
+        mock_transform_scale.return_value = dummy_piece_surface
+        
+        # Create a dummy font that returns a surface when render is called
+        dummy_font = MagicMock()
+        dummy_font.render.return_value = pygame.Surface((200, 50))
+        mock_font.return_value = dummy_font
+
+        # Promotion options mapping in the function: ["Q", "R", "B", "N"]
+        promotion_mapping = {
+            0: chess.QUEEN,
+            1: chess.ROOK,
+            2: chess.BISHOP,
+            3: chess.KNIGHT
+        }
+
+        for index, expected_piece in promotion_mapping.items():
+            # Set up the fake event for this piece option.
+            fake_event = self.get_click_event(index)
+            # The function loops until a valid click, so we supply the event then an empty list.
+            mock_event_get.side_effect = [[fake_event], []]
+
+            # Test with white pieces
+            selected_piece = promotion_screen(self.screen, chess.WHITE)
+            self.assertEqual(selected_piece, expected_piece, f"Failed for white option index {index}")
+
+    @patch('pygame.font.Font')
+    @patch('pygame.image.load')
+    @patch('pygame.transform.scale')
+    @patch('pygame.display.flip')
+    @patch('pygame.event.get')
+    def test_promotion_screen_black_returns_each_piece(self, mock_event_get, mock_flip, mock_transform_scale, mock_image_load, mock_font):
+        # Setup dummy surface for images and font rendering
+        dummy_piece_surface = pygame.Surface((80, 80))
+        mock_image_load.return_value = dummy_piece_surface
+        mock_transform_scale.return_value = dummy_piece_surface
+
+        # Create a dummy font that returns a surface when render is called
+        dummy_font = MagicMock()
+        dummy_font.render.return_value = pygame.Surface((200, 50))
+        mock_font.return_value = dummy_font
+
+        promotion_mapping = {
+            0: chess.QUEEN,
+            1: chess.ROOK,
+            2: chess.BISHOP,
+            3: chess.KNIGHT
+        }
+
+        for index, expected_piece in promotion_mapping.items():
+            fake_event = self.get_click_event(index)
+            mock_event_get.side_effect = [[fake_event], []]
+
+            selected_piece = promotion_screen(self.screen, chess.BLACK)
+            self.assertEqual(selected_piece, expected_piece, f"Failed for black option index {index}")
+            
 if __name__ == '__main__':
- 	unittest.main(testRunner=CustomTextTestRunner(verbosity=2))
+ 	       unittest.main(testRunner=CustomTextTestRunner(verbosity=2))
+     
