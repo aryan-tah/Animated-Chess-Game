@@ -356,7 +356,7 @@ Below is an overview of the test coverage for key modules:
 
 ### Running the Tests
 
-To run all tests with the custom output messages, execute one of the following commands:
+To run all tests with the custom output messages, execute the following command:
 
 ```bash
 python test.py
