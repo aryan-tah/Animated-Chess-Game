@@ -266,7 +266,7 @@ These changes improved code maintainability, reusability, and adherence to SOLID
    ```
 2. Download stockfish from the link [Download stockfish application](https://stockfishchess.org/download/). And to implement the stockfish, you should assign a path for the application in the variable `CHESS_ENGINE_PATH`.
  
-3. Set the `CHESS_ENGINE_PATH` environment variable to the path of your Stockfish engine executable.
+3. Set the `CHESS_ENGINE_PATH` environment variable to the path of your Stockfish engine executable. Add the file path of the stockfish exectutable in your config file.
 
     ### On Windows (Command Prompt):
         set CHESS_ENGINE_PATH=C:\path\to\stockfish.exe
