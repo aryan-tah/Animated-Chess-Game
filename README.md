@@ -153,7 +153,7 @@ classDiagram
         +check_game_over()
     }
 
-    %% Main.py serves as the primary game loop
+    %% Main.py serves as the primary game loop and aggregates screens
     class Main {
         +run_game_loop()
     }
@@ -189,11 +189,25 @@ classDiagram
         + set_elo(elo: int)
     }
 
+    %% New class: MatchHistoryViewer handles viewing and replaying past matches.
+    class MatchHistoryViewer {
+        +loadMatchHistory() : list
+        +displayHistory(screen)
+        +replayMatch(screen, match)
+    }
+
+    %% New class: LevelsScreen displays the level selection interface.
+    class LevelsScreen {
+        +displayLevels(screen)
+    }
+
     %% Relationships
 
     %% Inheritance: UIComponent is the base for all UI elements.
     UIComponent <|-- Button
     UIComponent <|-- Menu
+    UIComponent <|-- MatchHistoryViewer
+    UIComponent <|-- LevelsScreen
 
     %% Composition: Main manages core game components.
     Main *-- Board : composes
@@ -201,8 +215,10 @@ classDiagram
     Main *-- Animation : composes
     Main *-- ChessGame : composes
 
-    %% Aggregation: Main interacts with Menu (which can exist independently).
+    %% Aggregation: Main interacts with Menu, MatchHistoryViewer and LevelsScreen.
     Main o-- Menu : aggregates
+    Main o-- MatchHistoryViewer : aggregates
+    Main o-- LevelsScreen : aggregates
 
     %% Composition: Menu owns buttons.
     Menu *-- Button : composes
@@ -219,6 +235,9 @@ classDiagram
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
+    MatchHistoryViewer --> Config : uses
+    LevelsScreen --> Config : uses
+
 ```
 ## Changes to Our UML Diagram
 
