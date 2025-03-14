@@ -1,3 +1,5 @@
+[![Python Testing](https://github.com/cs100/final-project-cs100_sec_23_group12/actions/workflows/python-package.yml/badge.svg)](https://github.com/cs100/final-project-cs100_sec_23_group12/actions/workflows/python-package.yml)
+
 # Animated Chess Game
 ### Authors:
 - [Aryan Tah](https://github.com/AryanTah2005)
@@ -17,8 +19,8 @@ The project will be developed using Python, using the animation libraries like P
 ### Key Features
 
 - **Standard Chess Gameplay**: The game will strictly follow the traditional rules of chess, ensuring a familiar and fair experience for players. It will be support local 1v1's and a match against an AI Bot. 
-- **Animated Chessboard**: Players will witness pieces engaging in battle, with detailed animations that depict each move and interaction.
-- **Kill Animations**: Special animations will highlight when a piece is captured, adding a cinematic touch to the gameplay. Each kill animation will be unique with respect to the piece which is being captured. 
+- **Animated Chessboard**: Players will witness with animation that depict each move and interaction.
+
 
 ### User Interaction
 
@@ -151,7 +153,7 @@ classDiagram
         +check_game_over()
     }
 
-    %% Main.py serves as the primary game loop
+    %% Main.py serves as the primary game loop and aggregates screens
     class Main {
         +run_game_loop()
     }
@@ -187,11 +189,31 @@ classDiagram
         + set_elo(elo: int)
     }
 
+    %% New class: MatchHistoryViewer handles viewing and replaying past matches.
+    class MatchHistoryViewer {
+        +loadMatchHistory() : list
+        +displayHistory(screen)
+        +replayMatch(screen, match)
+    }
+
+    %% New class: LevelsScreen displays the level selection interface.
+    class LevelsScreen {
+        +displayLevels(screen)
+    }
+    
+    %% New class: Promotion handles pawn promotion.
+    class Promotion {
+        +promotion_screen(screen, color_pieces) : chess.Piece
+    }
+
     %% Relationships
 
     %% Inheritance: UIComponent is the base for all UI elements.
     UIComponent <|-- Button
     UIComponent <|-- Menu
+    UIComponent <|-- MatchHistoryViewer
+    UIComponent <|-- LevelsScreen
+    UIComponent <|-- Promotion
 
     %% Composition: Main manages core game components.
     Main *-- Board : composes
@@ -199,8 +221,11 @@ classDiagram
     Main *-- Animation : composes
     Main *-- ChessGame : composes
 
-    %% Aggregation: Main interacts with Menu (which can exist independently).
+    %% Aggregation: Main interacts with Menu, MatchHistoryViewer, LevelsScreen and Promotion.
     Main o-- Menu : aggregates
+    Main o-- MatchHistoryViewer : aggregates
+    Main o-- LevelsScreen : aggregates
+    Main o-- Promotion : aggregates
 
     %% Composition: Menu owns buttons.
     Menu *-- Button : composes
@@ -217,6 +242,9 @@ classDiagram
     Pieces --> Config : uses
     Animation --> Config : uses
     Menu --> Config : uses
+    MatchHistoryViewer --> Config : uses
+    LevelsScreen --> Config : uses
+    Promotion --> Config : uses
 ```
 ## Changes to Our UML Diagram
 
@@ -248,17 +276,43 @@ We made the following improvements to our UML diagram:
 
 These changes improved code maintainability, reusability, and adherence to SOLID principles.  
 
- 
- > ## Final deliverable
- > All group members will give a demo to the reader during lab time. ou should schedule your demo on Calendly with the same reader who took your second scrum meeting. The reader will check the demo and the project GitHub repository and ask a few questions to all the team members. 
- > Before the demo, you should do the following:
- > * Complete the sections below (i.e. Screenshots, Installation/Usage, Testing)
- > * Plan one more sprint (that you will not necessarily complete before the end of the quarter). Your In-progress and In-testing columns should be empty (you are not doing more work currently) but your TODO column should have a full sprint plan in it as you have done before. This should include any known bugs (there should be some) or new features you would like to add. These should appear as issues/cards on your Project board.
- > * Make sure your README file and Project board are up-to-date reflecting the current status of your project (e.g. any changes that you have made during the project such as changes to your class diagram). Previous versions should still be visible through your commit history.
->  * Each team member should also submit the Peer Evaluation Form on Canvas for this final phase. In this form, you need to fill in the names of all team members, the percentage of work contributed by each member for the final phase, and a description of their contributions. Remember that each team member should submit the form individually.
- 
- ## Screenshots
- > Screenshots of the input/output after running your application
+## Screenshots
+
+> Below are screenshots showcasing different parts of the application, illustrating the interface and functionality in action.
+
+### 🏠 **Main Menu**
+The main menu provides access to different game modes, match history, and settings. Players can start a new game, view match history, or exit.
+
+![Main Menu](images/real_main_menu.png)
+
+---
+
+### 📶 **Levels Screen**
+The levels screen allows players to select the AI difficulty level. Higher levels correspond to stronger AI opponents.
+
+![Levels Screen](images/real_levels_screen.png)
+
+---
+
+### 🤖 **AI Player Screen**
+In this mode, the player competes against the AI. The Stockfish engine calculates optimal moves based on the selected difficulty.
+
+![AI Player Screen](images/real_ai_player_screen.png)
+
+---
+
+### 👥 **One vs One Screen**
+This mode allows two players to compete on the same device. The board flips after every move allowing the other user to play. 
+
+![One vs One Screen](images/real_one_v_one_screen.png)
+
+---
+
+### 📜 **Match History Screen**
+The match history screen displays past games with options to replay them move-by-move.
+
+![Match History Screen](images/real_match_history_screen.png)
+
  ## Installation/Usage
 1. Install the required dependencies:
    ```
@@ -266,7 +320,7 @@ These changes improved code maintainability, reusability, and adherence to SOLID
    ```
 2. Download stockfish from the link [Download stockfish application](https://stockfishchess.org/download/). And to implement the stockfish, you should assign a path for the application in the variable `CHESS_ENGINE_PATH`.
  
-3. Set the `CHESS_ENGINE_PATH` environment variable to the path of your Stockfish engine executable.
+3. Set the `CHESS_ENGINE_PATH` environment variable to the path of your Stockfish engine executable. Add the file path of the stockfish exectutable in your config file.
 
     ### On Windows (Command Prompt):
         set CHESS_ENGINE_PATH=C:\path\to\stockfish.exe
@@ -287,6 +341,48 @@ These changes improved code maintainability, reusability, and adherence to SOLID
 ## Usage
 
 - Follow the on-screen instructions to play the game.
- ## Testing
- > How was your project tested/validated? If you used CI, you should have a "build passing" badge in this README.
- 
+ ## Testing Overview
+
+This project includes automated **unit tests** to ensure correctness, stability, and smooth execution of all key features.
+
+
+## Testing
+
+### How the Test Cases Work
+
+Each module is tested independently using Python’s built-in `unittest` framework along with **mocking techniques** to simulate game behavior without requiring manual input. We’ve also integrated a custom test runner that outputs detailed status messages for every test case:
+
+- **Passing tests** are displayed as:  
+  `TestCaseName - PASSED ✅`
+- **Failing or errored tests** are displayed as:  
+  `TestCaseName - FAILED ❌`
+
+Below is an overview of the test coverage for key modules:
+
+#### ✅ **Chess Engine (`chess_engine.py`)**
+- Verifies that the AI selects optimal moves.
+- Tests adjustments to the engine's skill level.
+- Ensures proper cleanup and resource management for the Stockfish engine.
+
+#### ✅ **Board Rendering (`board.py`)**
+- Validates that the chessboard is rendered correctly.
+- Checks that highlights are applied for selected squares, checks, and checkmates.
+
+#### ✅ **Move Animation (`animation.py`)**
+- Ensures smooth animation of chess pieces between squares.
+- Mocks `pygame.display.flip()` to confirm that screen updates occur as expected during animations.
+
+#### ✅ **Match History (`match_history_viewer.py`)**
+- Confirms that match history is correctly saved to and loaded from file.
+- Simulates user interactions for replaying matches.
+
+#### ✅ **Game UI & Menu (`menu.py`, `main.py`)**
+- Verifies that buttons render correctly and respond to user input.
+- Simulates menu navigation and button click events.
+
+### Running the Tests
+
+To run all tests with the custom output messages, execute the following command:
+
+```bash
+python test.py
