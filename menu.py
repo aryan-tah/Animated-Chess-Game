@@ -1,6 +1,7 @@
 import pygame
 import sys
 from config import SQUARE_SIZE, MENU_BACKG_COLOR, HIGHLIGHT_COLOR
+from levels import levels_screen
 
 pygame.init()
 buttonFont = pygame.font.Font(None, 40)
@@ -86,8 +87,7 @@ def drawModeMenu(screen):
                     pygame.event.clear()
                     screen = ensure_display()
                 elif ai_button.collidepoint(event.pos):
-                    import stockfish
-                    stockfish.main()
+                    levels_screen()
                     pygame.event.clear()
                     screen = ensure_display()
                 elif back_button.collidepoint(event.pos):

@@ -2,7 +2,7 @@ import pygame
 import chess
 import math
 import json
-from config import SQUARE_SIZE
+from config import SQUARE_SIZE, CHESS_ENGINE_PATH
 from board import draw_board
 from pieces import draw_pieces, load_pieces, piece_images
 from animation import animate_move
@@ -68,7 +68,7 @@ def run_game(is_ai=False, engine_path=None, engine_skill=2):
 
     if is_ai:
         from ChessEngine import ChessEngine
-        engine = ChessEngine(engine_path)
+        engine = ChessEngine(CHESS_ENGINE_PATH)
         engine.set_skill_level(engine_skill)
 
     board = chess.Board()
