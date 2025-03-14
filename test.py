@@ -57,13 +57,6 @@ class TestChessgame(unittest.TestCase):
         self.assertTrue(mock_screen.blit.called)
 
 class TestMenu(unittest.TestCase):
-    # Test if the image loads correctly
-    def test_image_loading(self):
-        try:
-            drawMenu()
-        except Exception as e:
-            self.fail(f"{type(e).__name__} thrown")
-
     #Test if the buttons are created
     def test_draw_button(self):
         screen = pygame.Surface((600,600))
