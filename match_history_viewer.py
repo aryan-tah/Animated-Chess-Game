@@ -75,6 +75,25 @@ def match_history_menu(screen):
     gap = 20
     start_y = 100
 
+    if not matches:
+        screen.fill(MENU_BACKG_COLOR)
+        message_font = pygame.font.Font(None, 36)
+        message1 = "Looks like you haven't played any matches yet."
+        message2 = "Go on and play!"
+        
+        message_surface1 = message_font.render(message1, True, (255, 255, 255))
+        message_surface2 = message_font.render(message2, True, (255, 255, 255))
+        
+        message_rect1 = message_surface1.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 - 20))
+        message_rect2 = message_surface2.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2 + 20))
+        
+        screen.blit(message_surface1, message_rect1)
+        screen.blit(message_surface2, message_rect2)
+        
+        pygame.display.flip()
+        pygame.time.delay(4000)  
+        return
+
     for i, match in enumerate(matches):
         x = (screen.get_width() - button_width) // 2
         y = start_y + i * (button_height + gap)
@@ -94,7 +113,10 @@ def match_history_menu(screen):
             display_winner = raw_winner
 
         buttons.append((rect, f"Match {i+1} - Winner: {display_winner}"))
-
+    
+    back_button_width = 200
+    back_button_rect = pygame.Rect((screen.get_width() - back_button_width) // 2, start_y + len(matches) * (button_height + gap) + 40, back_button_width, button_height)
+    
     running = True
     while running:
         mouse_pos = pygame.mouse.get_pos()
@@ -106,6 +128,8 @@ def match_history_menu(screen):
 
         for rect, text in buttons:
             draw_button(screen, rect, text, font, mouse_pos)
+        
+        draw_button(screen, back_button_rect, "Back", font, mouse_pos)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -116,10 +140,11 @@ def match_history_menu(screen):
                 for i, (rect, _) in enumerate(buttons):
                     if rect.collidepoint(event.pos):
                         replay_match(screen, matches[i])
-
+                if back_button_rect.collidepoint(event.pos):
+                    return  # Go back to the main menu
+        
         pygame.display.flip()
         clock.tick(30)
-
 
 def main():
     pygame.init()
